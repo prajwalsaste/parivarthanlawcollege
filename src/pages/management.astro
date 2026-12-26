@@ -47,6 +47,11 @@ import { site, management, getMemberPortrait } from '../lib/content';
                           <span class="block text-xs text-[#454545] mt-0.5">
                             {member.role}
                           </span>
+                          {member.education && (
+                            <span class="block text-[11px] font-medium text-[#6B645A] mt-0.5">
+                              {member.education}
+                            </span>
+                          )}
                         </span>
                       </a>
                     </li>
@@ -111,6 +116,16 @@ import { site, management, getMemberPortrait } from '../lib/content';
                         >
                           {member.role}
                         </span>
+                        {member.education && (
+                          <span
+                            class:list={[
+                              'mt-0.5 block text-xs font-medium',
+                              isFounder ? 'text-[#FAF8F3]/80' : 'text-[#454545]',
+                            ]}
+                          >
+                            {member.education}
+                          </span>
+                        )}
                       </span>
                       <span
                         data-toggle-indicator
@@ -161,6 +176,16 @@ import { site, management, getMemberPortrait } from '../lib/content';
                       >
                         {member.role}
                       </p>
+                      {member.education && (
+                        <p
+                          class:list={[
+                            'mt-0.5 text-xs sm:text-[13px] font-medium',
+                            isFounder ? 'text-[#FAF8F3]/75' : 'text-[#454545]',
+                          ]}
+                        >
+                          {member.education}
+                        </p>
+                      )}
                     </div>
                     <a
                       href={`#${member.id}`}

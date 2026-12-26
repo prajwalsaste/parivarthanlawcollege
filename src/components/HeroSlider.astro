@@ -1,27 +1,38 @@
 ---
 import { Picture } from 'astro:assets';
-import slide1 from '../assets/hero/slide-1.webp';
-import slide2 from '../assets/hero/slide-2.webp';
-import slide3 from '../assets/hero/slide-3.webp';
+import type { ImageMetadata } from 'astro';
 import { site } from '../lib/content';
 
-const slides = [
+const heroModules = import.meta.glob<{ default: ImageMetadata }>(
+  '../assets/hero/slide-*.webp',
+  { eager: true }
+);
+
+const slideMeta = [
   {
-    src: slide1,
+    key: '../assets/hero/slide-1.webp',
     alt: 'Brass scales of justice beside leather-bound law books in a sunlit law library (illustrative visual)',
     objectClass: 'object-[68%_24%] md:object-[center_45%]',
   },
   {
-    src: slide2,
+    key: '../assets/hero/slide-2.webp',
     alt: 'Law students in formal court attire participating in an academic moot court session (illustrative visual)',
     objectClass: 'object-[56%_14%] md:object-[60%_28%]',
   },
   {
-    src: slide3,
+    key: '../assets/hero/slide-3.webp',
     alt: 'Law students reading legal volumes inside a sunlit academic law library (illustrative visual)',
     objectClass: 'object-[70%_34%] md:object-[62%_48%]',
   },
 ];
+
+const slides = slideMeta
+  .map((meta) => ({
+    src: heroModules[meta.key]?.default,
+    alt: meta.alt,
+    objectClass: meta.objectClass,
+  }))
+  .filter((slide): slide is { src: ImageMetadata; alt: string; objectClass: string } => Boolean(slide.src));
 ---
 
 <section

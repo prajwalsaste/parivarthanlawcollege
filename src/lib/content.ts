@@ -3,6 +3,7 @@ import noticesData from '../data/notices.json';
 import mandalData from '../data/mandal.json';
 import managementData from '../data/management.json';
 import academicsData from '../data/academics.json';
+import galleryData from '../data/gallery.json';
 
 export interface PhoneEntry {
   display: string;
@@ -18,6 +19,15 @@ export interface NoticeItem {
   url?: string;
 }
 
+export interface GalleryItem {
+  id: string;
+  date: string;
+  title: string;
+  category?: string;
+  caption?: string;
+  image: string;
+}
+
 export interface ManagementPortrait {
   src: string;
   objectPosition: string;
@@ -27,6 +37,7 @@ export interface ManagementMember {
   id: string;
   name: string;
   role: string;
+  education?: string;
   image: string;
   imagePosition: string;
   subHeading?: string;
@@ -36,24 +47,24 @@ export interface ManagementMember {
 
 export const MANAGEMENT_PORTRAITS_BY_ID: Record<string, ManagementPortrait> = {
   'suhas-sarwade': {
-    src: '/images/management/president.webp',
+    src: '/photos/suhas.webp',
     objectPosition: '50% 14%',
   },
   'sanskar-sarwade': {
-    src: '/images/management/vice-president.webp',
-    objectPosition: '50% 6%',
+    src: '/photos/sanskar.webp',
+    objectPosition: '50% 12%',
   },
   'seema-sarwade': {
-    src: '/images/management/secretary.webp',
-    objectPosition: '50% 14%',
+    src: '/photos/seema.webp',
+    objectPosition: '50% 12%',
   },
   'pravin-sarwade': {
-    src: '/images/management/treasurer.webp',
+    src: '/photos/pravin.webp',
     objectPosition: '50% 12%',
   },
   'sayali-sarwade': {
-    src: '/images/management/trustee.webp',
-    objectPosition: '50% 22%',
+    src: '/photos/sayali.webp',
+    objectPosition: '50% 14%',
   },
 };
 
@@ -113,6 +124,13 @@ export function getNotices(): NoticeItem[] {
 
 export function hasNotices(): boolean {
   return getNotices().length > 0;
+}
+
+export function getGalleryItems(): GalleryItem[] {
+  const items = (galleryData as GalleryItem[]) ?? [];
+  return [...items]
+    .filter((item) => Boolean(item && item.title && item.image))
+    .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 }
 
 export function formatNoticeDate(isoDate: string): string {

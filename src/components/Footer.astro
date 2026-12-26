@@ -1,7 +1,5 @@
 ---
-import { site, hasNotices } from '../lib/content';
-
-const showNotices = hasNotices();
+import { site } from '../lib/content';
 ---
 
 <footer
@@ -79,24 +77,36 @@ const showNotices = hasNotices();
                 Academics
               </a>
             </li>
-            {
-              showNotices && (
-                <li>
-                  <a
-                    href="/#notices"
-                    class="inline-flex min-h-[40px] items-center text-[#FAF8F3]/90 hover:text-[#FFB547] transition-colors duration-200"
-                  >
-                    Student Corner
-                  </a>
-                </li>
-              )
-            }
+            <li>
+              <a
+                href="/notices"
+                class="inline-flex min-h-[40px] items-center text-[#FAF8F3]/90 hover:text-[#FFB547] transition-colors duration-200"
+              >
+                Notices
+              </a>
+            </li>
+            <li>
+              <a
+                href="/gallery"
+                class="inline-flex min-h-[40px] items-center text-[#FAF8F3]/90 hover:text-[#FFB547] transition-colors duration-200"
+              >
+                Gallery
+              </a>
+            </li>
             <li>
               <a
                 href="/contact"
                 class="inline-flex min-h-[40px] items-center text-[#FAF8F3]/90 hover:text-[#FFB547] transition-colors duration-200"
               >
                 Contact Us
+              </a>
+            </li>
+            <li>
+              <a
+                href="/admin"
+                class="inline-flex min-h-[40px] items-center text-[#FAF8F3]/75 hover:text-[#FFB547] transition-colors duration-200"
+              >
+                Admin Login
               </a>
             </li>
           </ul>

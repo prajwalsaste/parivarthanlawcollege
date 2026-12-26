@@ -1,0 +1,210 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { site, getNotices } from '../lib/content';
+
+const seedNotices = getNotices();
+---
+
+<BaseLayout
+  title={`Notices | ${site.collegeName}`}
+  description={`Official notices, announcements, exam updates and student circulars from ${site.collegeName}.`}
+>
+  <PageHeader
+    sectionLabel="Student Corner"
+    title="Notices & Announcements"
+    intro={`Official circulars, admission updates, academic schedules and announcements from ${site.collegeName}.`}
+    currentPage="Notices"
+  />
+
+  <section class="bg-[#FAF8F3] py-12 sm:py-16">
+    <div class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+      <!-- Controls Bar -->
+      <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between border-b border-[#DDD6C8] pb-5">
+        <div class="flex flex-wrap items-center gap-2" id="notice-filters" role="group" aria-label="Filter notices by category">
+          <button
+            type="button"
+            data-filter="All"
+            aria-pressed="true"
+            class="min-h-[40px] border border-[#30217B] bg-[#30217B] px-3.5 py-1.5 text-sm font-semibold text-white transition-colors duration-200"
+          >
+            All
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="relative flex-1 sm:flex-initial">
+            <label for="notice-search" class="sr-only">Search notices</label>
+            <input
+              id="notice-search"
+              type="search"
+              placeholder="Search notices..."
+              class="min-h-[42px] w-full sm:w-64 border border-[#DDD6C8] bg-white px-3.5 py-2 text-sm text-[#242424] placeholder:text-[#6B645A] focus:border-[#30217B] focus:outline-none"
+            />
+          </div>
+
+          <a
+            href="/admin"
+            class="inline-flex min-h-[42px] items-center gap-2 border border-[#30217B] bg-white px-4 py-2 text-sm font-semibold text-[#30217B] hover:bg-[#30217B] hover:text-white transition-colors duration-200"
+          >
+            <span>Admin Upload</span>
+            <span aria-hidden="true">&#8594;</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Notices List -->
+      <div id="notices-container" class="mt-8">
+        <ol id="notices-list" class="divide-y divide-[#DDD6C8] border border-[#DDD6C8] bg-white"></ol>
+
+        <div
+          id="notices-empty"
+          class="hidden border border-[#DDD6C8] border-t-[3px] border-t-[#30217B] bg-white px-6 py-12 text-center"
+        >
+          <p class="font-serif text-xl font-bold text-[#30217B]">No notices published yet</p>
+          <p class="mt-2 mx-auto max-w-[46ch] text-sm sm:text-base text-[#454545]">
+            Announcements and student circulars will appear here once uploaded via the Admin panel.
+          </p>
+          <a
+            href="/admin"
+            class="mt-5 inline-flex min-h-[44px] items-center gap-2 bg-[#F28C00] hover:bg-[#D67B00] px-5 py-2.5 text-sm font-bold text-[#101936] transition-colors duration-200"
+          >
+            <span>Go to Admin Login</span>
+            <span aria-hidden="true">&#8594;</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script
+    id="seed-notices-data"
+    type="application/json"
+    set:html={JSON.stringify(seedNotices)}
+  />
+
+  <script>
+    import {
+      type StoredNotice,
+      loadStoredNotices,
+      mergeById,
+      formatDisplayDate,
+    } from '../lib/clientStore';
+
+    const seedEl = document.getElementById('seed-notices-data');
+    const seedNotices: StoredNotice[] = seedEl?.textContent
+      ? JSON.parse(seedEl.textContent)
+      : [];
+
+    const allNotices = mergeById(seedNotices, loadStoredNotices());
+    const listEl = document.getElementById('notices-list')!;
+    const emptyEl = document.getElementById('notices-empty')!;
+    const filtersEl = document.getElementById('notice-filters')!;
+    const searchInput = document.getElementById('notice-search') as HTMLInputElement;
+
+    let activeCategory = 'All';
+
+    const categories = Array.from(
+      new Set(
+        allNotices
+          .map((n) => (n.category || '').trim())
+          .filter(Boolean)
+      )
+    ).sort();
+
+    categories.forEach((cat) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.filter = cat;
+      btn.setAttribute('aria-pressed', 'false');
+      btn.className =
+        'min-h-[40px] border border-[#DDD6C8] bg-white px-3.5 py-1.5 text-sm font-semibold text-[#30217B] hover:border-[#30217B] transition-colors duration-200';
+      btn.textContent = cat;
+      filtersEl.appendChild(btn);
+    });
+
+    const escapeHtml = (str: string) =>
+      str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
+    const render = () => {
+      const q = (searchInput.value || '').trim().toLowerCase();
+      const filtered = allNotices.filter((item) => {
+        const matchesCat =
+          activeCategory === 'All' || (item.category || '').trim() === activeCategory;
+        const matchesQuery =
+          !q ||
+          item.title.toLowerCase().includes(q) ||
+          (item.summary || '').toLowerCase().includes(q) ||
+          (item.category || '').toLowerCase().includes(q);
+        return matchesCat && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        listEl.classList.add('hidden');
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      listEl.classList.remove('hidden');
+      listEl.innerHTML = filtered
+        .map((notice) => {
+          const safeTitle = escapeHtml(notice.title);
+          const safeSummary = notice.summary ? escapeHtml(notice.summary) : '';
+          const safeCat = notice.category ? escapeHtml(notice.category) : '';
+          const safeUrl = notice.url ? escapeHtml(notice.url) : '';
+          const titleHtml = safeUrl
+            ? `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="underline decoration-[#F28C00] underline-offset-4 hover:text-[#101936]">${safeTitle}</a>`
+            : safeTitle;
+
+          return `
+            <li class="p-5 sm:p-6 hover:bg-[#FAF8F3]/60 transition-colors duration-150">
+              <div class="grid grid-cols-1 gap-2 sm:grid-cols-12 sm:items-baseline sm:gap-6">
+                <div class="sm:col-span-3 lg:col-span-2 flex flex-wrap items-center gap-2">
+                  <time datetime="${escapeHtml(notice.date)}" class="text-sm font-semibold tabular-nums text-[#30217B]">
+                    ${escapeHtml(formatDisplayDate(notice.date))}
+                  </time>
+                  ${
+                    safeCat
+                      ? `<span class="border border-[#DDD6C8] bg-[#FAF8F3] px-2 py-0.5 text-xs font-medium text-[#983D16]">${safeCat}</span>`
+                      : ''
+                  }
+                </div>
+                <div class="sm:col-span-9 lg:col-span-10">
+                  <h2 class="font-serif text-lg sm:text-xl font-bold text-[#30217B]">${titleHtml}</h2>
+                  ${
+                    safeSummary
+                      ? `<p class="mt-1.5 max-w-[65ch] text-[15px] leading-relaxed text-[#454545]">${safeSummary}</p>`
+                      : ''
+                  }
+                </div>
+              </div>
+            </li>
+          `;
+        })
+        .join('');
+    };
+
+    filtersEl.addEventListener('click', (event) => {
+      const btn = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-filter]');
+      if (!btn) return;
+      activeCategory = btn.dataset.filter || 'All';
+      filtersEl.querySelectorAll<HTMLButtonElement>('button[data-filter]').forEach((b) => {
+        const active = b.dataset.filter === activeCategory;
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        b.className = active
+          ? 'min-h-[40px] border border-[#30217B] bg-[#30217B] px-3.5 py-1.5 text-sm font-semibold text-white transition-colors duration-200'
+          : 'min-h-[40px] border border-[#DDD6C8] bg-white px-3.5 py-1.5 text-sm font-semibold text-[#30217B] hover:border-[#30217B] transition-colors duration-200';
+      });
+      render();
+    });
+
+    searchInput.addEventListener('input', render);
+    render();
+  </script>
+</BaseLayout>

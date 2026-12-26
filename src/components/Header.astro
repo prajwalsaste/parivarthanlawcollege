@@ -1,5 +1,5 @@
 ---
-import { site, hasNotices } from '../lib/content';
+import { site } from '../lib/content';
 
 interface Props {
   currentPath: string;
@@ -19,7 +19,6 @@ interface NavItem {
 }
 
 const { currentPath } = Astro.props;
-const showNotices = hasNotices();
 const showUniversity = Boolean(
   site.universityReference?.showInHeader && site.universityReference?.name
 );
@@ -77,16 +76,8 @@ const navItems: NavItem[] = [
       { label: 'Campus Address & Directions', href: '/contact' },
     ],
   },
-  ...(showNotices
-    ? [
-        {
-          id: 'student-corner',
-          label: 'Student Corner',
-          href: '/#notices',
-          children: [{ label: 'Dated Notices', href: '/#notices' }],
-        },
-      ]
-    : []),
+  { id: 'notices', label: 'Notices', href: '/notices' },
+  { id: 'gallery', label: 'Gallery', href: '/gallery' },
   { id: 'contact', label: 'Contact Us', href: '/contact' },
 ];
 

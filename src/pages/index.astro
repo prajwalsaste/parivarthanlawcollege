@@ -210,6 +210,11 @@ import { site, mandal, management, academics, getMemberPortrait } from '../lib/c
                     <p class="mt-1 text-[13.5px] sm:text-[14.5px] leading-snug text-[#454545]">
                       {member.role}
                     </p>
+                    {member.education && (
+                      <p class="mt-0.5 text-[12.5px] sm:text-[13px] font-medium leading-snug text-[#6B645A]">
+                        {member.education}
+                      </p>
+                    )}
                   </div>
                 </a>
               </div>
@@ -293,7 +298,12 @@ import { site, mandal, management, academics, getMemberPortrait } from '../lib/c
                         <span class="block font-serif text-[1.0625rem] font-bold text-[#30217B] group-hover:text-[#101936]">
                           {member.name}
                         </span>
-                        <span class="block text-sm text-[#454545]">{member.role}</span>
+                        <span class="block text-sm text-[#454545]">
+                          {member.role}
+                          {member.education && (
+                            <span class="text-[#6B645A]"> · {member.education}</span>
+                          )}
+                        </span>
                       </div>
                     </div>
                     <span class="shrink-0 text-sm font-semibold text-[#30217B] group-hover:text-[#983D16] whitespace-nowrap transition-colors duration-200">

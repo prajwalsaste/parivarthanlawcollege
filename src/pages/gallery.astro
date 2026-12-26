@@ -1,0 +1,264 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { site, getGalleryItems } from '../lib/content';
+
+const seedGallery = getGalleryItems();
+---
+
+<BaseLayout
+  title={`Gallery | ${site.collegeName}`}
+  description={`Campus photographs, events, seminars and activities from ${site.collegeName}.`}
+>
+  <PageHeader
+    sectionLabel="Campus & Events"
+    title="Photo Gallery"
+    intro={`Glimpses of campus life, academic events, seminars and institutional activities at ${site.collegeName}.`}
+    currentPage="Gallery"
+  />
+
+  <section class="bg-[#FAF8F3] py-12 sm:py-16">
+    <div class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+      <!-- Controls Bar -->
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-[#DDD6C8] pb-5">
+        <div class="flex flex-wrap items-center gap-2" id="gallery-filters" role="group" aria-label="Filter gallery by category">
+          <button
+            type="button"
+            data-filter="All"
+            aria-pressed="true"
+            class="min-h-[40px] border border-[#30217B] bg-[#30217B] px-3.5 py-1.5 text-sm font-semibold text-white transition-colors duration-200"
+          >
+            All
+          </button>
+        </div>
+
+        <a
+          href="/admin"
+          class="inline-flex min-h-[42px] self-start sm:self-auto items-center gap-2 border border-[#30217B] bg-white px-4 py-2 text-sm font-semibold text-[#30217B] hover:bg-[#30217B] hover:text-white transition-colors duration-200"
+        >
+          <span>Admin Upload</span>
+          <span aria-hidden="true">&#8594;</span>
+        </a>
+      </div>
+
+      <!-- Gallery Grid -->
+      <div id="gallery-grid" class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"></div>
+
+      <!-- Empty State -->
+      <div
+        id="gallery-empty"
+        class="hidden mt-8 border border-[#DDD6C8] border-t-[3px] border-t-[#30217B] bg-white px-6 py-12 text-center"
+      >
+        <p class="font-serif text-xl font-bold text-[#30217B]">No photos uploaded yet</p>
+        <p class="mt-2 mx-auto max-w-[46ch] text-sm sm:text-base text-[#454545]">
+          Campus and event photographs will appear here once uploaded via the Admin panel.
+        </p>
+        <a
+          href="/admin"
+          class="mt-5 inline-flex min-h-[44px] items-center gap-2 bg-[#F28C00] hover:bg-[#D67B00] px-5 py-2.5 text-sm font-bold text-[#101936] transition-colors duration-200"
+        >
+          <span>Go to Admin Login</span>
+          <span aria-hidden="true">&#8594;</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lightbox Dialog -->
+  <dialog
+    id="gallery-lightbox"
+    aria-label="Photo preview"
+    class="backdrop:bg-[#101936]/85 m-auto w-[min(94vw,960px)] max-h-[92vh] bg-white p-0 border border-[#DDD6C8] shadow-xl"
+  >
+    <div class="flex items-center justify-between gap-4 border-b border-[#DDD6C8] bg-[#FAF8F3] px-4 py-3">
+      <div class="min-w-0">
+        <p id="lightbox-title" class="font-serif text-base sm:text-lg font-bold text-[#30217B] truncate"></p>
+        <p id="lightbox-meta" class="text-xs text-[#983D16]"></p>
+      </div>
+      <button
+        id="lightbox-close"
+        type="button"
+        aria-label="Close photo preview"
+        class="inline-flex h-10 w-10 shrink-0 items-center justify-center border border-[#DDD6C8] bg-white text-[#30217B] hover:border-[#30217B]"
+      >
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <line x1="6" y1="6" x2="18" y2="18" />
+          <line x1="6" y1="18" x2="18" y2="6" />
+        </svg>
+      </button>
+    </div>
+    <div class="bg-[#101936] flex items-center justify-center max-h-[68vh] overflow-hidden">
+      <img id="lightbox-img" src="" alt="" class="max-h-[68vh] w-auto object-contain" />
+    </div>
+    <div id="lightbox-caption-wrap" class="hidden border-t border-[#DDD6C8] px-5 py-3 text-sm text-[#454545]">
+      <p id="lightbox-caption"></p>
+    </div>
+  </dialog>
+
+  <script
+    id="seed-gallery-data"
+    type="application/json"
+    set:html={JSON.stringify(seedGallery)}
+  />
+
+  <script>
+    import {
+      type StoredGalleryItem,
+      loadStoredGallery,
+      mergeById,
+      formatDisplayDate,
+    } from '../lib/clientStore';
+
+    const seedEl = document.getElementById('seed-gallery-data');
+    const seedGallery: StoredGalleryItem[] = seedEl?.textContent
+      ? JSON.parse(seedEl.textContent)
+      : [];
+
+    const allItems = mergeById(seedGallery, loadStoredGallery());
+    const gridEl = document.getElementById('gallery-grid')!;
+    const emptyEl = document.getElementById('gallery-empty')!;
+    const filtersEl = document.getElementById('gallery-filters')!;
+
+    const lightbox = document.getElementById('gallery-lightbox') as HTMLDialogElement;
+    const lightboxImg = document.getElementById('lightbox-img') as HTMLImageElement;
+    const lightboxTitle = document.getElementById('lightbox-title')!;
+    const lightboxMeta = document.getElementById('lightbox-meta')!;
+    const lightboxCaptionWrap = document.getElementById('lightbox-caption-wrap')!;
+    const lightboxCaption = document.getElementById('lightbox-caption')!;
+    const lightboxClose = document.getElementById('lightbox-close')!;
+
+    let activeCategory = 'All';
+
+    const categories = Array.from(
+      new Set(
+        allItems
+          .map((item) => (item.category || '').trim())
+          .filter(Boolean)
+      )
+    ).sort();
+
+    categories.forEach((cat) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.filter = cat;
+      btn.setAttribute('aria-pressed', 'false');
+      btn.className =
+        'min-h-[40px] border border-[#DDD6C8] bg-white px-3.5 py-1.5 text-sm font-semibold text-[#30217B] hover:border-[#30217B] transition-colors duration-200';
+      btn.textContent = cat;
+      filtersEl.appendChild(btn);
+    });
+
+    const escapeHtml = (str: string) =>
+      str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
+    const openLightbox = (item: StoredGalleryItem) => {
+      lightboxImg.src = item.image;
+      lightboxImg.alt = item.title;
+      lightboxTitle.textContent = item.title;
+      const metaParts = [item.category, item.date ? formatDisplayDate(item.date) : ''].filter(Boolean);
+      lightboxMeta.textContent = metaParts.join(' · ');
+      if (item.caption) {
+        lightboxCaption.textContent = item.caption;
+        lightboxCaptionWrap.classList.remove('hidden');
+      } else {
+        lightboxCaptionWrap.classList.add('hidden');
+      }
+      lightbox.showModal();
+    };
+
+    const render = () => {
+      const filtered = allItems.filter(
+        (item) => activeCategory === 'All' || (item.category || '').trim() === activeCategory
+      );
+
+      if (filtered.length === 0) {
+        gridEl.classList.add('hidden');
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      gridEl.classList.remove('hidden');
+      gridEl.innerHTML = filtered
+        .map(
+          (item) => `
+            <article class="border border-[#DDD6C8] bg-white overflow-hidden group">
+              <button
+                type="button"
+                data-gallery-id="${escapeHtml(item.id)}"
+                class="block w-full text-left focus-visible:outline-2"
+                aria-label="View photo: ${escapeHtml(item.title)}"
+              >
+                <div class="aspect-[4/3] w-full overflow-hidden bg-[#101936]">
+                  <img
+                    src="${escapeHtml(item.image)}"
+                    alt="${escapeHtml(item.title)}"
+                    loading="lazy"
+                    decoding="async"
+                    class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                  />
+                </div>
+                <div class="p-4 sm:p-5 border-t border-[#DDD6C8]">
+                  <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    ${
+                      item.category
+                        ? `<span class="font-semibold text-[#983D16]">${escapeHtml(item.category)}</span>`
+                        : `<span></span>`
+                    }
+                    ${
+                      item.date
+                        ? `<time datetime="${escapeHtml(item.date)}" class="tabular-nums text-[#6B645A]">${escapeHtml(formatDisplayDate(item.date))}</time>`
+                        : ''
+                    }
+                  </div>
+                  <h2 class="mt-1.5 font-serif text-lg font-bold text-[#30217B] group-hover:text-[#983D16] transition-colors duration-200">
+                    ${escapeHtml(item.title)}
+                  </h2>
+                  ${
+                    item.caption
+                      ? `<p class="mt-1 text-sm leading-relaxed text-[#454545] line-clamp-2">${escapeHtml(item.caption)}</p>`
+                      : ''
+                  }
+                </div>
+              </button>
+            </article>
+          `
+        )
+        .join('');
+    };
+
+    gridEl.addEventListener('click', (event) => {
+      const btn = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-gallery-id]');
+      if (!btn) return;
+      const id = btn.dataset.galleryId;
+      const item = allItems.find((i) => i.id === id);
+      if (item) openLightbox(item);
+    });
+
+    filtersEl.addEventListener('click', (event) => {
+      const btn = (event.target as HTMLElement).closest<HTMLButtonElement>('button[data-filter]');
+      if (!btn) return;
+      activeCategory = btn.dataset.filter || 'All';
+      filtersEl.querySelectorAll<HTMLButtonElement>('button[data-filter]').forEach((b) => {
+        const active = b.dataset.filter === activeCategory;
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        b.className = active
+          ? 'min-h-[40px] border border-[#30217B] bg-[#30217B] px-3.5 py-1.5 text-sm font-semibold text-white transition-colors duration-200'
+          : 'min-h-[40px] border border-[#DDD6C8] bg-white px-3.5 py-1.5 text-sm font-semibold text-[#30217B] hover:border-[#30217B] transition-colors duration-200';
+      });
+      render();
+    });
+
+    lightboxClose.addEventListener('click', () => lightbox.close());
+    lightbox.addEventListener('click', (event) => {
+      if (event.target === lightbox) lightbox.close();
+    });
+
+    render();
+  </script>
+</BaseLayout>

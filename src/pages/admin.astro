@@ -1,0 +1,749 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { site, getNotices, getGalleryItems } from '../lib/content';
+
+const seedNotices = getNotices();
+const seedGallery = getGalleryItems();
+---
+
+<BaseLayout
+  title={`Admin Portal | ${site.collegeName}`}
+  description={`Admin login and upload panel for managing Notices and Gallery photos on ${site.collegeName}.`}
+>
+  <PageHeader
+    sectionLabel="Administration"
+    title="Admin Portal"
+    intro="Upload and manage Notices and Gallery photographs. Uses browser storage and JSON export — no database required."
+    currentPage="Admin"
+  />
+
+  <section class="bg-[#FAF8F3] py-12 sm:py-16">
+    <div class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+      <!-- Login View -->
+      <div id="admin-login-view" class="mx-auto max-w-md border border-[#DDD6C8] border-t-4 border-t-[#30217B] bg-white p-6 sm:p-8">
+        <h2 class="font-serif text-2xl font-bold text-[#30217B]">Admin Login</h2>
+        <p class="mt-1.5 text-sm text-[#454545]">
+          Sign in to add or remove Notices and Gallery photos.
+        </p>
+
+        <div class="mt-4 border-l-4 border-[#F28C00] bg-[#FAF8F3] px-3.5 py-2.5 text-xs text-[#454545] leading-relaxed">
+          <strong class="text-[#30217B]">No-database mode:</strong> Uploads are saved in this browser and can be exported as JSON to commit into <code class="text-[#983D16]">src/data/</code>.
+        </div>
+
+        <form id="login-form" class="mt-6 space-y-4">
+          <div>
+            <label for="login-username" class="block text-sm font-semibold text-[#30217B]">
+              Username
+            </label>
+            <input
+              id="login-username"
+              type="text"
+              autocomplete="username"
+              required
+              placeholder="admin"
+              class="mt-1.5 min-h-[44px] w-full border border-[#DDD6C8] bg-white px-3.5 py-2 text-sm text-[#242424] focus:border-[#30217B] focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label for="login-password" class="block text-sm font-semibold text-[#30217B]">
+              Password
+            </label>
+            <input
+              id="login-password"
+              type="password"
+              autocomplete="current-password"
+              required
+              placeholder="Enter password"
+              class="mt-1.5 min-h-[44px] w-full border border-[#DDD6C8] bg-white px-3.5 py-2 text-sm text-[#242424] focus:border-[#30217B] focus:outline-none"
+            />
+          </div>
+
+          <p id="login-error" class="hidden text-sm font-semibold text-[#983D16]" role="alert"></p>
+
+          <button
+            type="submit"
+            class="flex min-h-[44px] w-full items-center justify-center bg-[#F28C00] hover:bg-[#D67B00] px-5 py-2.5 text-sm font-bold text-[#101936] transition-colors duration-200"
+          >
+            Sign In
+          </button>
+        </form>
+      </div>
+
+      <!-- Dashboard View -->
+      <div id="admin-dashboard-view" class="hidden space-y-8">
+        <!-- Top Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-4 border border-[#DDD6C8] bg-white px-5 py-4">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wide text-[#983D16]">Signed in</p>
+            <h2 class="font-serif text-xl font-bold text-[#30217B]">
+              Content Manager <span class="text-sm font-sans font-normal text-[#6B645A]">(No Database)</span>
+            </h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <a
+              href="/notices"
+              class="inline-flex min-h-[40px] items-center border border-[#DDD6C8] bg-[#FAF8F3] px-3.5 py-1.5 text-sm font-semibold text-[#30217B] hover:border-[#30217B]"
+            >
+              View Notices
+            </a>
+            <a
+              href="/gallery"
+              class="inline-flex min-h-[40px] items-center border border-[#DDD6C8] bg-[#FAF8F3] px-3.5 py-1.5 text-sm font-semibold text-[#30217B] hover:border-[#30217B]"
+            >
+              View Gallery
+            </a>
+            <button
+              id="admin-logout-btn"
+              type="button"
+              class="inline-flex min-h-[40px] items-center border border-[#983D16] bg-white px-4 py-1.5 text-sm font-semibold text-[#983D16] hover:bg-[#983D16] hover:text-white transition-colors duration-200"
+            >
+              Sign Out
+            </button>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="flex flex-wrap gap-2 border-b border-[#DDD6C8]" role="tablist" aria-label="Admin sections">
+          <button
+            type="button"
+            role="tab"
+            id="tab-notices"
+            data-tab="notices"
+            aria-selected="true"
+            class="min-h-[44px] border border-b-0 border-[#30217B] bg-[#30217B] px-5 py-2 text-sm font-semibold text-white"
+          >
+            Manage Notices
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-gallery"
+            data-tab="gallery"
+            aria-selected="false"
+            class="min-h-[44px] border border-b-0 border-[#DDD6C8] bg-white px-5 py-2 text-sm font-semibold text-[#30217B] hover:bg-[#FAF8F3]"
+          >
+            Manage Gallery
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-settings"
+            data-tab="settings"
+            aria-selected="false"
+            class="min-h-[44px] border border-b-0 border-[#DDD6C8] bg-white px-5 py-2 text-sm font-semibold text-[#30217B] hover:bg-[#FAF8F3]"
+          >
+            Settings & Export
+          </button>
+        </div>
+
+        <!-- Notices Panel -->
+        <div id="panel-notices" role="tabpanel" aria-labelledby="tab-notices" class="grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
+          <div class="lg:col-span-5 border border-[#DDD6C8] border-t-[3px] border-t-[#F28C00] bg-white p-6">
+            <h3 class="font-serif text-xl font-bold text-[#30217B]">Add New Notice</h3>
+            <form id="notice-form" class="mt-4 space-y-4">
+              <div>
+                <label for="notice-title" class="block text-sm font-semibold text-[#30217B]">Title *</label>
+                <input
+                  id="notice-title"
+                  type="text"
+                  required
+                  placeholder="e.g. Admission Schedule for LL.B. 2026-27"
+                  class="mt-1 min-h-[42px] w-full border border-[#DDD6C8] px-3 py-2 text-sm focus:border-[#30217B] focus:outline-none"
+                />
+              </div>
+
+              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label for="notice-date" class="block text-sm font-semibold text-[#30217B]">Date *</label>
+                  <input
+                    id="notice-date"
+                    type="date"
+                    required
+                    class="mt-1 min-h-[42px] w-full border border-[#DDD6C8] px-3 py-2 text-sm focus:border-[#30217B] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label for="notice-category" class="block text-sm font-semibold text-[#30217B]">Category</label>
+                  <input
+                    id="notice-category"
+                    type="text"
+                    list="notice-category-suggestions"
+                    placeholder="Admission"
+                    class="mt-1 min-h-[42px] w-full border border-[#DDD6C8] px-3 py-2 text-sm focus:border-[#30217B] focus:outline-none"
+                  />
+                  <datalist id="notice-category-suggestions">
+                    <option value="Admission"></option>
+                    <option value="Examination"></option>
+                    <option value="Circular"></option>
+                    <option value="Event"></option>
+                    <option value="Scholarship"></option>
+                  </datalist>
+                </div>
+              </div>
+
+              <div>
+                <label for="notice-summary" class="block text-sm font-semibold text-[#30217B]">Summary / Details</label>
+                <textarea
+                  id="notice-summary"
+                  rows="3"
+                  placeholder="Write brief notice details..."
+                  class="mt-1 w-full border border-[#DDD6C8] px-3 py-2 text-sm focus:border-[#30217B] focus:outline-none"
+                ></textarea>
+              </div>
+
+              <div>
+                <label for="notice-url" class="block text-sm font-semibold text-[#30217B]">Optional Link (PDF / URL)</label>
+                <input
+                  id="notice-url"
+                  type="url"
+                  placeholder="https://..."
+                  class="mt-1 min-h-[42px] w-full border border-[#DDD6C8] px-3 py-2 text-sm focus:border-[#30217B] focus:outline-none"
+                />
+              </div>
+
+              <p id="notice-status" class="hidden text-sm font-semibold text-[#2E6B3A]" role="status"></p>
+
+              <button
+                type="submit"
+                class="flex min-h-[44px] w-full items-center justify-center bg-[#30217B] hover:bg-[#101936] px-5 py-2.5 text-sm font-bold text-white transition-colors duration-200"
+              >
+                Publish Notice
+              </button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-7 border border-[#DDD6C8] bg-white p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#DDD6C8] pb-3">
+              <h3 class="font-serif text-xl font-bold text-[#30217B]">
+                Published Notices (<span id="admin-notices-count">0</span>)
+              </h3>
+              <button
+                id="export-notices-btn"
+                type="button"
+                class="inline-flex min-h-[38px] items-center border border-[#30217B] bg-white px-3.5 py-1 text-xs font-semibold text-[#30217B] hover:bg-[#30217B] hover:text-white transition-colors duration-200"
+              >
+                Export notices.json
+              </button>
+            </div>
+            <ul id="admin-notices-list" class="mt-4 divide-y divide-[#DDD6C8]"></ul>
+            <p id="admin-notices-empty" class="hidden py-8 text-center text-sm text-[#6B645A]">
+              No notices added yet.
+            </p>
+          </div>
+        </div>
+
+        <!-- Gallery Panel -->
+        <div id="panel-gallery" role="tabpanel" aria-labelledby="tab-gallery" class="hidden grid grid-cols-1 gap-8 lg:grid-cols-12 items-start">
+          <div class="lg:col-span-5 border border-[#DDD6C8] border-t-[3px] border-t-[#F28C00] bg-white p-6">
+            <h3 class="font-serif text-xl font-bold text-[#30217B]">Upload Gallery Photo</h3>
+            <form id="gallery-form" class="mt-4 space-y-4">
+              <div>
+                <label for="gallery-title" class="block text-sm font-semibold text-[#30217B]">Photo Title *</label>
+                <input
+                  id="gallery-title"
+                  type="text"
+                  required
+                  placeholder="e.g. Annual Seminar 2026"
+                  class="mt-1 min-h-[42px] w-full border border-[#DDD6C8] px-3 py-2 text-sm focus:border-[#30217B] focus:outline-none"
+                />
+              </div>
+
+              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label for="gallery-date" class="block text-sm font-semibold text-[#30217B]">Date *</label>
+                  <input
+                    id="gallery-date"
+                    type="date"
+                    required
+                    class="mt-1 min-h-[42px] w-full border border-[#DDD6C8] px-3 py-2 text-sm focus:border-[#30217B] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label for="gallery-category" class="block text-sm font-semibold text-[#30217B]">Category</label>
+                  <input
+                    id="gallery-category"
+                    type="text"
+                    list="gallery-category-suggestions"
+                    placeholder="Campus"
+                    class="mt-1 min-h-[42px] w-full border border-[#DDD6C8] px-3 py-2 text-sm focus:border-[#30217B] focus:outline-none"
+                  />
+                  <datalist id="gallery-category-suggestions">
+                    <option value="Campus"></option>
+                    <option value="Events"></option>
+                    <option value="Seminars"></option>
+                    <option value="Moot Court"></option>
+                    <option value="Library"></option>
+                  </datalist>
+                </div>
+              </div>
+
+              <div>
+                <label for="gallery-file" class="block text-sm font-semibold text-[#30217B]">
+                  Choose Image File
+                </label>
+                <input
+                  id="gallery-file"
+                  type="file"
+                  accept="image/*"
+                  class="mt-1 block w-full text-sm text-[#454545] file:mr-3 file:border file:border-[#30217B] file:bg-white file:px-3 file:py-2 file:text-xs file:font-semibold file:text-[#30217B] hover:file:bg-[#30217B] hover:file:text-white"
+                />
+              </div>
+
+              <div>
+                <label for="gallery-url" class="block text-sm font-semibold text-[#30217B]">
+                  Or Image URL
+                </label>
+                <input
+                  id="gallery-url"
+                  type="url"
+                  placeholder="https://... or /photos/..."
+                  class="mt-1 min-h-[42px] w-full border border-[#DDD6C8] px-3 py-2 text-sm focus:border-[#30217B] focus:outline-none"
+                />
+              </div>
+
+              <div id="gallery-preview-wrap" class="hidden border border-[#DDD6C8] bg-[#FAF8F3] p-2">
+                <img id="gallery-preview-img" src="" alt="Preview" class="max-h-48 w-full object-contain" />
+              </div>
+
+              <div>
+                <label for="gallery-caption" class="block text-sm font-semibold text-[#30217B]">Caption (optional)</label>
+                <textarea
+                  id="gallery-caption"
+                  rows="2"
+                  placeholder="Short description of the photo..."
+                  class="mt-1 w-full border border-[#DDD6C8] px-3 py-2 text-sm focus:border-[#30217B] focus:outline-none"
+                ></textarea>
+              </div>
+
+              <p id="gallery-status" class="hidden text-sm font-semibold" role="status"></p>
+
+              <button
+                type="submit"
+                class="flex min-h-[44px] w-full items-center justify-center bg-[#30217B] hover:bg-[#101936] px-5 py-2.5 text-sm font-bold text-white transition-colors duration-200"
+              >
+                Upload to Gallery
+              </button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-7 border border-[#DDD6C8] bg-white p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#DDD6C8] pb-3">
+              <h3 class="font-serif text-xl font-bold text-[#30217B]">
+                Gallery Photos (<span id="admin-gallery-count">0</span>)
+              </h3>
+              <button
+                id="export-gallery-btn"
+                type="button"
+                class="inline-flex min-h-[38px] items-center border border-[#30217B] bg-white px-3.5 py-1 text-xs font-semibold text-[#30217B] hover:bg-[#30217B] hover:text-white transition-colors duration-200"
+              >
+                Export gallery.json
+              </button>
+            </div>
+            <div id="admin-gallery-grid" class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2"></div>
+            <p id="admin-gallery-empty" class="hidden py-8 text-center text-sm text-[#6B645A]">
+              No gallery photos added yet.
+            </p>
+          </div>
+        </div>
+
+        <!-- Settings Panel -->
+        <div id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" class="hidden grid grid-cols-1 gap-8 md:grid-cols-2">
+          <div class="border border-[#DDD6C8] bg-white p-6">
+            <h3 class="font-serif text-xl font-bold text-[#30217B]">Change Admin Password</h3>
+            <form id="password-form" class="mt-4 space-y-4">
+              <div>
+                <label for="new-password" class="block text-sm font-semibold text-[#30217B]">New Password</label>
+                <input
+                  id="new-password"
+                  type="password"
+                  required
+                  minlength="6"
+                  placeholder="Minimum 6 characters"
+                  class="mt-1 min-h-[42px] w-full border border-[#DDD6C8] px-3 py-2 text-sm focus:border-[#30217B] focus:outline-none"
+                />
+              </div>
+              <p id="password-status" class="hidden text-sm font-semibold text-[#2E6B3A]" role="status"></p>
+              <button
+                type="submit"
+                class="inline-flex min-h-[42px] items-center bg-[#30217B] hover:bg-[#101936] px-5 py-2 text-sm font-bold text-white"
+              >
+                Update Password
+              </button>
+            </form>
+          </div>
+
+          <div class="border border-[#DDD6C8] bg-white p-6 space-y-4">
+            <h3 class="font-serif text-xl font-bold text-[#30217B]">Backup & Storage</h3>
+            <p class="text-sm text-[#454545] leading-relaxed">
+              Because this site runs without a database, download the JSON files below whenever you want to permanently publish your updates into <code class="text-[#983D16]">src/data/notices.json</code> and <code class="text-[#983D16]">src/data/gallery.json</code>.
+            </p>
+            <div class="flex flex-wrap gap-3">
+              <button
+                id="export-notices-btn-2"
+                type="button"
+                class="inline-flex min-h-[42px] items-center border border-[#30217B] bg-white px-4 py-2 text-sm font-semibold text-[#30217B] hover:bg-[#30217B] hover:text-white"
+              >
+                Export notices.json
+              </button>
+              <button
+                id="export-gallery-btn-2"
+                type="button"
+                class="inline-flex min-h-[42px] items-center border border-[#30217B] bg-white px-4 py-2 text-sm font-semibold text-[#30217B] hover:bg-[#30217B] hover:text-white"
+              >
+                Export gallery.json
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script
+    id="admin-seed-notices"
+    type="application/json"
+    set:html={JSON.stringify(seedNotices)}
+  />
+  <script
+    id="admin-seed-gallery"
+    type="application/json"
+    set:html={JSON.stringify(seedGallery)}
+  />
+
+  <script>
+    import {
+      type StoredNotice,
+      type StoredGalleryItem,
+      isAdminLoggedIn,
+      setAdminLoggedIn,
+      verifyAdminCredentials,
+      updateAdminPassword,
+      loadStoredNotices,
+      saveStoredNotices,
+      loadStoredGallery,
+      saveStoredGallery,
+      mergeById,
+      formatDisplayDate,
+      downloadJsonFile,
+      compressImageToDataUrl,
+      generateId,
+    } from '../lib/clientStore';
+
+    const seedNotices: StoredNotice[] = JSON.parse(
+      document.getElementById('admin-seed-notices')?.textContent || '[]'
+    );
+    const seedGallery: StoredGalleryItem[] = JSON.parse(
+      document.getElementById('admin-seed-gallery')?.textContent || '[]'
+    );
+
+    const loginView = document.getElementById('admin-login-view')!;
+    const dashboardView = document.getElementById('admin-dashboard-view')!;
+    const loginForm = document.getElementById('login-form') as HTMLFormElement;
+    const loginUser = document.getElementById('login-username') as HTMLInputElement;
+    const loginPass = document.getElementById('login-password') as HTMLInputElement;
+    const loginError = document.getElementById('login-error')!;
+    const logoutBtn = document.getElementById('admin-logout-btn')!;
+
+    const todayIso = new Date().toISOString().slice(0, 10);
+    (document.getElementById('notice-date') as HTMLInputElement).value = todayIso;
+    (document.getElementById('gallery-date') as HTMLInputElement).value = todayIso;
+
+    const escapeHtml = (str: string) =>
+      str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
+    const syncAuthView = () => {
+      const authed = isAdminLoggedIn();
+      loginView.classList.toggle('hidden', authed);
+      dashboardView.classList.toggle('hidden', !authed);
+      if (authed) {
+        renderNotices();
+        renderGallery();
+      }
+    };
+
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (verifyAdminCredentials(loginUser.value, loginPass.value)) {
+        loginError.classList.add('hidden');
+        setAdminLoggedIn(true);
+        loginPass.value = '';
+        syncAuthView();
+      } else {
+        loginError.textContent = 'Invalid username or password.';
+        loginError.classList.remove('hidden');
+      }
+    });
+
+    logoutBtn.addEventListener('click', () => {
+      setAdminLoggedIn(false);
+      syncAuthView();
+    });
+
+    // Tabs
+    const tabBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-tab]'));
+    const panels: Record<string, HTMLElement> = {
+      notices: document.getElementById('panel-notices')!,
+      gallery: document.getElementById('panel-gallery')!,
+      settings: document.getElementById('panel-settings')!,
+    };
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab!;
+        tabBtns.forEach((b) => {
+          const active = b.dataset.tab === target;
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+          b.className = active
+            ? 'min-h-[44px] border border-b-0 border-[#30217B] bg-[#30217B] px-5 py-2 text-sm font-semibold text-white'
+            : 'min-h-[44px] border border-b-0 border-[#DDD6C8] bg-white px-5 py-2 text-sm font-semibold text-[#30217B] hover:bg-[#FAF8F3]';
+        });
+        Object.entries(panels).forEach(([key, el]) => {
+          el.classList.toggle('hidden', key !== target);
+        });
+      });
+    });
+
+    // Notices Management
+    const noticeForm = document.getElementById('notice-form') as HTMLFormElement;
+    const noticeStatus = document.getElementById('notice-status')!;
+    const adminNoticesList = document.getElementById('admin-notices-list')!;
+    const adminNoticesEmpty = document.getElementById('admin-notices-empty')!;
+    const adminNoticesCount = document.getElementById('admin-notices-count')!;
+
+    const renderNotices = () => {
+      const stored = loadStoredNotices();
+      const storedIds = new Set(stored.map((n) => n.id));
+      const all = mergeById(seedNotices, stored);
+      adminNoticesCount.textContent = String(all.length);
+
+      if (all.length === 0) {
+        adminNoticesList.innerHTML = '';
+        adminNoticesEmpty.classList.remove('hidden');
+        return;
+      }
+
+      adminNoticesEmpty.classList.add('hidden');
+      adminNoticesList.innerHTML = all
+        .map((n) => {
+          const isLocal = storedIds.has(n.id);
+          return `
+            <li class="py-3.5 flex items-start justify-between gap-4">
+              <div class="min-w-0">
+                <p class="text-xs font-semibold text-[#983D16]">
+                  ${escapeHtml(formatDisplayDate(n.date))}${n.category ? ` · ${escapeHtml(n.category)}` : ''}
+                </p>
+                <p class="font-serif font-bold text-[#30217B] mt-0.5">${escapeHtml(n.title)}</p>
+                ${n.summary ? `<p class="text-xs text-[#454545] mt-0.5 line-clamp-2">${escapeHtml(n.summary)}</p>` : ''}
+              </div>
+              ${
+                isLocal
+                  ? `<button type="button" data-delete-notice="${escapeHtml(n.id)}" class="shrink-0 min-h-[34px] border border-[#DDD6C8] px-2.5 text-xs font-semibold text-[#983D16] hover:border-[#983D16]">Delete</button>`
+                  : `<span class="shrink-0 text-[11px] text-[#6B645A]">Static</span>`
+              }
+            </li>
+          `;
+        })
+        .join('');
+    };
+
+    noticeForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = (document.getElementById('notice-title') as HTMLInputElement).value.trim();
+      const date = (document.getElementById('notice-date') as HTMLInputElement).value;
+      const category = (document.getElementById('notice-category') as HTMLInputElement).value.trim();
+      const summary = (document.getElementById('notice-summary') as HTMLTextAreaElement).value.trim();
+      const url = (document.getElementById('notice-url') as HTMLInputElement).value.trim();
+      if (!title || !date) return;
+
+      const items = loadStoredNotices();
+      items.unshift({
+        id: generateId('notice'),
+        title,
+        date,
+        category: category || undefined,
+        summary: summary || undefined,
+        url: url || undefined,
+      });
+      saveStoredNotices(items);
+      noticeForm.reset();
+      (document.getElementById('notice-date') as HTMLInputElement).value = todayIso;
+      noticeStatus.textContent = 'Notice published! It is now visible on the Notices page.';
+      noticeStatus.classList.remove('hidden');
+      renderNotices();
+    });
+
+    adminNoticesList.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-delete-notice]');
+      if (!btn) return;
+      const id = btn.dataset.deleteNotice;
+      const items = loadStoredNotices().filter((n) => n.id !== id);
+      saveStoredNotices(items);
+      renderNotices();
+    });
+
+    // Gallery Management
+    const galleryForm = document.getElementById('gallery-form') as HTMLFormElement;
+    const galleryFile = document.getElementById('gallery-file') as HTMLInputElement;
+    const galleryUrl = document.getElementById('gallery-url') as HTMLInputElement;
+    const galleryPreviewWrap = document.getElementById('gallery-preview-wrap')!;
+    const galleryPreviewImg = document.getElementById('gallery-preview-img') as HTMLImageElement;
+    const galleryStatus = document.getElementById('gallery-status')!;
+    const adminGalleryGrid = document.getElementById('admin-gallery-grid')!;
+    const adminGalleryEmpty = document.getElementById('admin-gallery-empty')!;
+    const adminGalleryCount = document.getElementById('admin-gallery-count')!;
+
+    let pendingImageDataUrl = '';
+
+    galleryFile.addEventListener('change', async () => {
+      const file = galleryFile.files?.[0];
+      if (!file) {
+        pendingImageDataUrl = '';
+        galleryPreviewWrap.classList.add('hidden');
+        return;
+      }
+      try {
+        pendingImageDataUrl = await compressImageToDataUrl(file);
+        galleryPreviewImg.src = pendingImageDataUrl;
+        galleryPreviewWrap.classList.remove('hidden');
+        galleryStatus.classList.add('hidden');
+      } catch (err) {
+        galleryStatus.textContent = (err as Error).message;
+        galleryStatus.className = 'text-sm font-semibold text-[#983D16]';
+        galleryStatus.classList.remove('hidden');
+      }
+    });
+
+    galleryUrl.addEventListener('input', () => {
+      if (!pendingImageDataUrl && galleryUrl.value.trim()) {
+        galleryPreviewImg.src = galleryUrl.value.trim();
+        galleryPreviewWrap.classList.remove('hidden');
+      }
+    });
+
+    const renderGallery = () => {
+      const stored = loadStoredGallery();
+      const storedIds = new Set(stored.map((g) => g.id));
+      const all = mergeById(seedGallery, stored);
+      adminGalleryCount.textContent = String(all.length);
+
+      if (all.length === 0) {
+        adminGalleryGrid.innerHTML = '';
+        adminGalleryEmpty.classList.remove('hidden');
+        return;
+      }
+
+      adminGalleryEmpty.classList.add('hidden');
+      adminGalleryGrid.innerHTML = all
+        .map((g) => {
+          const isLocal = storedIds.has(g.id);
+          return `
+            <div class="border border-[#DDD6C8] overflow-hidden bg-[#FAF8F3]">
+              <div class="aspect-[4/3] bg-[#101936]">
+                <img src="${escapeHtml(g.image)}" alt="${escapeHtml(g.title)}" class="h-full w-full object-cover" />
+              </div>
+              <div class="p-3 flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <p class="font-serif text-sm font-bold text-[#30217B] truncate">${escapeHtml(g.title)}</p>
+                  <p class="text-[11px] text-[#6B645A]">
+                    ${escapeHtml(formatDisplayDate(g.date))}${g.category ? ` · ${escapeHtml(g.category)}` : ''}
+                  </p>
+                </div>
+                ${
+                  isLocal
+                    ? `<button type="button" data-delete-gallery="${escapeHtml(g.id)}" class="shrink-0 min-h-[30px] border border-[#DDD6C8] bg-white px-2 text-[11px] font-semibold text-[#983D16] hover:border-[#983D16]">Delete</button>`
+                    : `<span class="shrink-0 text-[11px] text-[#6B645A]">Static</span>`
+                }
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    };
+
+    galleryForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = (document.getElementById('gallery-title') as HTMLInputElement).value.trim();
+      const date = (document.getElementById('gallery-date') as HTMLInputElement).value;
+      const category = (document.getElementById('gallery-category') as HTMLInputElement).value.trim();
+      const caption = (document.getElementById('gallery-caption') as HTMLTextAreaElement).value.trim();
+      const image = pendingImageDataUrl || galleryUrl.value.trim();
+
+      if (!title || !date) return;
+      if (!image) {
+        galleryStatus.textContent = 'Please select an image file or enter an image URL.';
+        galleryStatus.className = 'text-sm font-semibold text-[#983D16]';
+        galleryStatus.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        const items = loadStoredGallery();
+        items.unshift({
+          id: generateId('gallery'),
+          title,
+          date,
+          category: category || undefined,
+          caption: caption || undefined,
+          image,
+        });
+        saveStoredGallery(items);
+        galleryForm.reset();
+        pendingImageDataUrl = '';
+        galleryPreviewWrap.classList.add('hidden');
+        (document.getElementById('gallery-date') as HTMLInputElement).value = todayIso;
+        galleryStatus.textContent = 'Photo uploaded! It is now visible on the Gallery page.';
+        galleryStatus.className = 'text-sm font-semibold text-[#2E6B3A]';
+        galleryStatus.classList.remove('hidden');
+        renderGallery();
+      } catch {
+        galleryStatus.textContent =
+          'Browser storage is full. Export gallery.json, remove old photos, or use image URLs.';
+        galleryStatus.className = 'text-sm font-semibold text-[#983D16]';
+        galleryStatus.classList.remove('hidden');
+      }
+    });
+
+    adminGalleryGrid.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-delete-gallery]');
+      if (!btn) return;
+      const id = btn.dataset.deleteGallery;
+      const items = loadStoredGallery().filter((g) => g.id !== id);
+      saveStoredGallery(items);
+      renderGallery();
+    });
+
+    // Export JSON buttons
+    const exportNotices = () =>
+      downloadJsonFile('notices.json', mergeById(seedNotices, loadStoredNotices()));
+    const exportGallery = () =>
+      downloadJsonFile('gallery.json', mergeById(seedGallery, loadStoredGallery()));
+
+    document.getElementById('export-notices-btn')?.addEventListener('click', exportNotices);
+    document.getElementById('export-notices-btn-2')?.addEventListener('click', exportNotices);
+    document.getElementById('export-gallery-btn')?.addEventListener('click', exportGallery);
+    document.getElementById('export-gallery-btn-2')?.addEventListener('click', exportGallery);
+
+    // Password change
+    const passwordForm = document.getElementById('password-form') as HTMLFormElement;
+    const passwordStatus = document.getElementById('password-status')!;
+    passwordForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nextPass = (document.getElementById('new-password') as HTMLInputElement).value;
+      if (nextPass.length < 6) return;
+      updateAdminPassword(nextPass);
+      passwordForm.reset();
+      passwordStatus.textContent = 'Admin password updated for this browser.';
+      passwordStatus.classList.remove('hidden');
+    });
+
+    syncAuthView();
+  </script>
+</BaseLayout>
