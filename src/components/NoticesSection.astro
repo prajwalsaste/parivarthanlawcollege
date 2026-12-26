@@ -1,0 +1,78 @@
+---
+import { getNotices, formatNoticeDate } from '../lib/content';
+
+interface Props {
+  heading?: string;
+  limit?: number;
+}
+
+const { heading = 'Student Corner & Notices', limit } = Astro.props;
+const allNotices = getNotices();
+const visibleNotices = typeof limit === 'number' ? allNotices.slice(0, limit) : allNotices;
+---
+
+{
+  visibleNotices.length > 0 && (
+    <section
+      id="notices"
+      aria-labelledby="notices-heading"
+      class="border-t border-[#E2DDD3] bg-white py-12 sm:py-16"
+    >
+      <div class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between border-b-2 border-[#30217B] pb-4">
+          <div>
+            <p class="text-xs sm:text-sm font-semibold text-[#983D16]">Student Information</p>
+            <h2
+              id="notices-heading"
+              class="mt-1 font-serif text-2xl sm:text-[1.875rem] font-bold text-[#30217B]"
+            >
+              {heading}
+            </h2>
+          </div>
+        </div>
+
+        <ol class="divide-y divide-[#E2DDD3]">
+          {visibleNotices.map((notice) => (
+            <li class="py-4 sm:py-5">
+              <div class="grid grid-cols-1 gap-2 sm:grid-cols-12 sm:items-baseline sm:gap-6">
+                <div class="sm:col-span-3 lg:col-span-2 flex flex-wrap items-center gap-2">
+                  <time
+                    datetime={notice.date}
+                    class="text-sm font-semibold tabular-nums text-[#30217B]"
+                  >
+                    {formatNoticeDate(notice.date)}
+                  </time>
+                  {notice.category && (
+                    <span class="border border-[#E2DDD3] bg-[#FAF8F3] px-2 py-0.5 text-xs font-medium text-[#454545]">
+                      {notice.category}
+                    </span>
+                  )}
+                </div>
+
+                <div class="sm:col-span-9 lg:col-span-10">
+                  <h3 class="font-serif text-lg font-semibold text-[#30217B]">
+                    {notice.url ? (
+                      <a
+                        href={notice.url}
+                        class="underline decoration-[#F28C00] underline-offset-4 hover:text-[#101936]"
+                      >
+                        {notice.title}
+                      </a>
+                    ) : (
+                      notice.title
+                    )}
+                  </h3>
+                  {notice.summary && (
+                    <p class="mt-1 max-w-[65ch] text-base text-[#454545]">
+                      {notice.summary}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )
+}

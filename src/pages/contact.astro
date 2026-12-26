@@ -1,0 +1,126 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { site } from '../lib/content';
+---
+
+<BaseLayout
+  title={`Contact Us | ${site.collegeName}`}
+  description={`Address, telephone numbers, email and campus directions for ${site.collegeName}.`}
+>
+  <PageHeader
+    sectionLabel="Admissions & Enquiries"
+    title="Contact Us"
+    intro={`Reach ${site.collegeName} directly using the telephone numbers, email address or campus directions below.`}
+    currentPage="Contact Us"
+  />
+
+  <section id="contact-choices" class="bg-[#FAF8F3] py-12 sm:py-16 scroll-mt-24">
+    <div class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10 items-start">
+        <!-- College Contact Details -->
+        <div class="lg:col-span-7 border border-[#DDD6C8] border-t-[3px] border-t-[#30217B] bg-white p-6 sm:p-8 space-y-7">
+          <div>
+            <p class="text-xs sm:text-sm font-semibold text-[#983D16]">College Campus & Enquiries</p>
+            <h2 class="section-heading mt-1 text-[1.5rem] sm:text-[1.875rem]">
+              {site.collegeName}
+            </h2>
+          </div>
+
+          <div class="border-t border-[#DDD6C8] pt-5">
+            <h3 class="text-xs font-semibold tracking-wide text-[#454545]">College Address</h3>
+            <address class="mt-2 not-italic text-base sm:text-[1.0625rem] leading-[1.68] text-[#242424]">
+              {site.contact.fullCollegeAddress}
+            </address>
+            <div class="mt-4">
+              <a
+                href={site.contact.mapUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex min-h-[44px] items-center justify-center gap-2 bg-[#F28C00] hover:bg-[#D67B00] px-5 py-2.5 text-[15px] font-bold text-[#101936] transition-colors duration-200"
+              >
+                <span>Get Directions</span>
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M7 17 17 7" />
+                  <path d="M7 7h10v10" />
+                </svg>
+              </a>
+            </div>
+          </div>
+
+          <div class="border-t border-[#DDD6C8] pt-5">
+            <h3 class="text-xs font-semibold tracking-wide text-[#454545]">Email</h3>
+            <div class="mt-2">
+              <a
+                href={`mailto:${site.contact.email}`}
+                class="inline-flex min-h-[44px] items-center text-base sm:text-lg font-semibold text-[#30217B] underline decoration-[#F28C00] underline-offset-4 hover:text-[#983D16] break-all sm:break-normal transition-colors duration-200"
+              >
+                {site.contact.email}
+              </a>
+            </div>
+          </div>
+
+          <div class="border-t border-[#DDD6C8] pt-5">
+            <h3 class="text-xs font-semibold tracking-wide text-[#454545]">Telephone</h3>
+            <ul class="mt-3 divide-y divide-[#DDD6C8] border border-[#DDD6C8]">
+              {
+                site.contact.phones.map((phone) => (
+                  <li>
+                    <a
+                      href={phone.href}
+                      class="flex min-h-[48px] items-center justify-between gap-4 px-4 py-3 text-base font-semibold tabular-nums text-[#30217B] hover:bg-[#FAF8F3] transition-colors duration-200"
+                    >
+                      <span>{phone.display}</span>
+                      <span class="text-xs font-semibold text-[#983D16]">Tap to call</span>
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+
+        <!-- Distinct Mandal Location -->
+        <aside class="lg:col-span-5 space-y-6">
+          <div class="border border-[#DDD6C8] border-t-[3px] border-t-[#F28C00] bg-white p-6 sm:p-8 space-y-4">
+            <p class="text-xs sm:text-sm font-semibold text-[#983D16]">Parent Trust (Separate Office)</p>
+            <h2 class="font-serif text-xl sm:text-2xl font-bold text-[#30217B]">
+              {site.contact.mandalOffice.organisation}
+            </h2>
+            <p class="text-base leading-[1.68] text-[#242424]">
+              {site.contact.mandalOffice.location}
+            </p>
+            <p class="text-base leading-[1.65] text-[#454545] border-t border-[#DDD6C8] pt-4">
+              The parent trust’s registered location in Terkheda is maintained separately from the Parivartan Law College campus and admission enquiry contacts in Bhoom.
+            </p>
+            <div class="pt-1">
+              <a
+                href="/about-mandal"
+                class="inline-flex min-h-[44px] items-center gap-2 text-[15px] font-semibold text-[#30217B] hover:text-[#983D16] underline decoration-[#F28C00] underline-offset-4 transition-colors duration-200"
+              >
+                <span>About the Mandal</span>
+                <span aria-hidden="true">&#8594;</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="border border-[#DDD6C8] bg-white p-6 sm:p-8 space-y-3">
+            <h2 class="font-serif text-xl font-bold text-[#30217B]">
+              Proposed Programmes
+            </h2>
+            <p class="text-base leading-[1.65] text-[#454545]">
+              Review the proposed LL.B. (Three Year Course) and BSL LL.B. (Five Year Course) elective tables.
+            </p>
+            <a
+              href="/academics"
+              class="inline-flex min-h-[44px] items-center gap-2 text-[15px] font-semibold text-[#30217B] hover:text-[#983D16] underline decoration-[#F28C00] underline-offset-4 transition-colors duration-200"
+            >
+              <span>Explore Programmes</span>
+              <span aria-hidden="true">&#8594;</span>
+            </a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

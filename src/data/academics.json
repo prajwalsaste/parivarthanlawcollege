@@ -1,0 +1,66 @@
+{
+  "sectionLabel": "Proposed Programmes",
+  "intro": "Parivartan Law College, Bhoom, proposes two undergraduate law programmes under the academic planning of Yuva Shikshan Prasarak Mandal, Terkheda. The tables below present the client-provided semester-wise elective structure.",
+  "programmes": [
+    {
+      "id": "llb",
+      "title": "LL.B.",
+      "duration": "Three Year Course",
+      "heading": "LL.B. — Three Year Course",
+      "summary": "Proposed three-year undergraduate law programme with semester-wise elective choices in Semesters II, IV and VI.",
+      "caption": "Proposed LL.B. (Three Year Course) semester-wise elective structure",
+      "rows": [
+        {
+          "class": "LL.B. I",
+          "semester": "II",
+          "electiveOptions": "Choose 1 of 3"
+        },
+        {
+          "class": "LL.B. II",
+          "semester": "IV",
+          "electiveOptions": "Choose 1 of 5"
+        },
+        {
+          "class": "LL.B. III",
+          "semester": "VI",
+          "electiveOptions": "Choose 1 of 5"
+        }
+      ]
+    },
+    {
+      "id": "bsl-llb",
+      "title": "BSL LL.B.",
+      "duration": "Five Year Course",
+      "heading": "BSL LL.B. — Five Year Course",
+      "summary": "Proposed five-year integrated law programme spanning BSL I through BSL V with structured elective options.",
+      "caption": "Proposed BSL LL.B. (Five Year Course) semester-wise elective structure",
+      "rows": [
+        {
+          "class": "BSL I",
+          "semester": "II",
+          "electiveOptions": "Choose 1 of 5"
+        },
+        {
+          "class": "BSL II",
+          "semester": "—",
+          "electiveOptions": "None"
+        },
+        {
+          "class": "BSL III",
+          "semester": "VI",
+          "electiveOptions": "Choose 1 of 5"
+        },
+        {
+          "class": "BSL IV",
+          "semester": "VII",
+          "electiveOptions": "Choose 1 of 5"
+        },
+        {
+          "class": "BSL V",
+          "semester": "X",
+          "electiveOptions": "Choose 1 of 5"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "motto": "शिका, संघटित व्हा, संघर्ष करा",
+  "parentOrganisation": "Yuva Shikshan Prasarak Mandal, Terkheda",
+  "collegeName": "Parivartan Law College, Bhoom",
+  "universityReference": {
+    "name": "Dr. Babasaheb Ambedkar Marathwada University, Chhatrapati Sambhajinagar (Aurangabad)",
+    "showInHeader": true,
+    "confirmationStatus": "Confirm official university relationship and affiliation wording with the client before public deployment."
+  },
+  "hero": {
+    "headline": "Knowledge, Justice and Integrity",
+    "intro": "An initiative of Yuva Shikshan Prasarak Mandal, Terkheda, dedicated to legal education and constitutional awareness.",
+    "primaryAction": {
+      "label": "Explore Programmes",
+      "href": "/academics"
+    },
+    "secondaryAction": {
+      "label": "Admission Enquiry",
+      "href": "/contact#contact-choices"
+    }
+  },
+  "contact": {
+    "collegeAddress": "Bhoom, Taluka Bhoom, District Dharashiv, Maharashtra – 413504",
+    "fullCollegeAddress": "Parivartan Law College, Bhoom, Taluka Bhoom, District Dharashiv, Maharashtra – 413504, India",
+    "email": "parivartanlawcollege@gmail.com",
+    "phones": [
+      {
+        "display": "8805151389",
+        "href": "tel:+918805151389"
+      },
+      {
+        "display": "9096432525",
+        "href": "tel:+919096432525"
+      },
+      {
+        "display": "9763391672",
+        "href": "tel:+919763391672"
+      }
+    ],
+    "mapUrl": "https://maps.app.goo.gl/fTemNMnVo2txXLKNA?g_st=iwb",
+    "mandalOffice": {
+      "organisation": "Yuva Shikshan Prasarak Mandal",
+      "location": "Terkheda, Taluka Washi, District Dharashiv, Maharashtra"
+    }
+  }
+}

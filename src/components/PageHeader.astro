@@ -1,0 +1,49 @@
+---
+interface Props {
+  title: string;
+  sectionLabel?: string;
+  intro?: string;
+  currentPage: string;
+}
+
+const { title, sectionLabel, intro, currentPage } = Astro.props;
+---
+
+<section class="border-b border-[#E2DDD3] bg-[#101936] text-white py-10 sm:py-12">
+  <div class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+    <nav aria-label="Breadcrumb" class="mb-4 text-sm text-[#FAF8F3]/80">
+      <ol class="flex flex-wrap items-center gap-2">
+        <li>
+          <a href="/" class="hover:text-[#FFB547] underline decoration-[#F28C00]/70 underline-offset-4">
+            Home
+          </a>
+        </li>
+        <li aria-hidden="true" class="text-[#FFB547]">/</li>
+        <li aria-current="page" class="font-medium text-white">
+          {currentPage}
+        </li>
+      </ol>
+    </nav>
+
+    <div class="max-w-3xl">
+      {
+        sectionLabel && (
+          <p class="mb-2 text-xs sm:text-sm font-semibold tracking-wide text-[#FFB547]">
+            {sectionLabel}
+          </p>
+        )
+      }
+      <h1 class="font-serif text-3xl sm:text-4xl lg:text-[2.625rem] font-bold leading-[1.15] text-white">
+        {title}
+      </h1>
+      <div class="mt-4 h-[3px] w-16 bg-[#F28C00]" aria-hidden="true" />
+      {
+        intro && (
+          <p class="mt-4 max-w-[65ch] text-base sm:text-[1.0625rem] leading-relaxed text-[#FAF8F3]/90">
+            {intro}
+          </p>
+        )
+      }
+    </div>
+  </div>
+</section>

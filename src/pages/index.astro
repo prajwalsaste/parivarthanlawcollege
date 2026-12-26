@@ -1,0 +1,395 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroSlider from '../components/HeroSlider.astro';
+import NoticesSection from '../components/NoticesSection.astro';
+import { site, mandal, management, academics, getMemberPortrait } from '../lib/content';
+---
+
+<BaseLayout
+  title={`${site.collegeName} | ${site.parentOrganisation}`}
+  description={`${site.collegeName} — An initiative of ${site.parentOrganisation}, dedicated to legal education, constitutional awareness and professional development.`}
+>
+  <!-- 1. Cinematic Photographic Hero Slider -->
+  <HeroSlider />
+
+  <!-- 2. Academic Programmes (White Surface, Editorial Two-Column Structure) -->
+  <section aria-labelledby="home-programmes-heading" class="bg-white border-b border-[#DDD6C8] py-12 sm:py-16 lg:py-20">
+    <div class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12 items-start">
+        <div class="lg:col-span-5">
+          <div class="mb-3 h-[3px] w-12 bg-[#F28C00]" aria-hidden="true"></div>
+          <p class="text-xs sm:text-sm font-semibold tracking-wide text-[#983D16]">
+            Academic Programmes
+          </p>
+          <h2 id="home-programmes-heading" class="section-heading mt-1.5">
+            Proposed Legal Education Courses
+          </h2>
+          <p class="mt-4 max-w-[52ch] text-base sm:text-[1.0625rem] leading-[1.68] text-[#454545]">
+            {site.collegeName} proposes two undergraduate law programmes under the academic planning of {site.parentOrganisation}. Detailed semester-wise elective tables are available pending institutional approval.
+          </p>
+          <div class="mt-6">
+            <a
+              href="/academics"
+              class="inline-flex min-h-[44px] items-center gap-2 border border-[#30217B] bg-white px-5 py-2.5 text-[15px] font-semibold text-[#30217B] hover:bg-[#30217B] hover:text-white transition-colors duration-200"
+            >
+              <span>View Full Programme Structure</span>
+              <span aria-hidden="true">&#8594;</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 border border-[#DDD6C8] border-t-[3px] border-t-[#30217B] bg-[#FAF8F3] divide-y divide-[#DDD6C8]">
+          {
+            academics.programmes.map((programme) => (
+              <article class="p-6 sm:p-7 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between hover:bg-white/70 transition-colors duration-200">
+                <div class="space-y-2 max-w-[50ch]">
+                  <div class="flex flex-wrap items-center gap-2.5">
+                    <span class="border border-[#DDD6C8] bg-white px-2.5 py-0.5 text-xs font-semibold text-[#30217B]">
+                      Proposed Programme
+                    </span>
+                    <span class="text-xs font-semibold text-[#983D16]">
+                      {programme.duration}
+                    </span>
+                  </div>
+                  <h3 class="font-serif text-xl sm:text-2xl font-bold text-[#30217B]">
+                    {programme.heading}
+                  </h3>
+                  <p class="text-base leading-[1.65] text-[#454545]">
+                    {programme.summary}
+                  </p>
+                </div>
+
+                <div class="shrink-0 sm:pt-1">
+                  <a
+                    href={`/academics#${programme.id}`}
+                    class="inline-flex min-h-[44px] items-center gap-2 text-[15px] font-semibold text-[#30217B] hover:text-[#983D16] underline decoration-[#F28C00] underline-offset-4 transition-colors duration-200"
+                  >
+                    <span>Elective Table</span>
+                    <span aria-hidden="true">&#8594;</span>
+                  </a>
+                </div>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Conditional Dated Notices (Hidden while notices.json is empty) -->
+  <NoticesSection limit={5} />
+
+  <!-- 3. About the Institution (Warm Ivory Surface, Alternating Asymmetric Split) -->
+  <section aria-labelledby="home-mandal-heading" class="bg-[#FAF8F3] py-12 sm:py-16 lg:py-20">
+    <div class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12 items-start">
+        <div class="lg:col-span-5">
+          <div class="mb-3 h-[3px] w-12 bg-[#F28C00]" aria-hidden="true"></div>
+          <p class="text-xs sm:text-sm font-semibold tracking-wide text-[#983D16]">Parent Institution</p>
+          <h2 id="home-mandal-heading" class="section-heading mt-1.5">
+            {mandal.homeStory.title}
+          </h2>
+          <p class="mt-2 text-base font-semibold text-[#242424]">
+            {mandal.homeStory.organisation}
+          </p>
+
+          <dl class="mt-5 divide-y divide-[#DDD6C8] border border-[#DDD6C8] bg-white px-5">
+            {
+              mandal.homeStory.facts.map((fact) => (
+                <div class="py-3.5 grid grid-cols-1 gap-1 sm:grid-cols-12 sm:gap-3">
+                  <dt class="sm:col-span-5 text-xs font-semibold text-[#454545]">
+                    {fact.label}
+                  </dt>
+                  <dd class="sm:col-span-7 text-sm font-semibold text-[#30217B]">
+                    {fact.value}
+                  </dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+
+        <div class="lg:col-span-7 space-y-5">
+          {
+            mandal.homeStory.paragraphs.map((paragraph) => (
+              <p class="max-w-[65ch] text-base sm:text-[1.0625rem] leading-[1.72] text-[#242424]">
+                {paragraph}
+              </p>
+            ))
+          }
+
+          <div class="pt-4 grid grid-cols-1 sm:grid-cols-2 gap-6 border-t border-[#DDD6C8]">
+            <div>
+              <h3 class="font-serif text-lg font-bold text-[#30217B]">Educational Work</h3>
+              <p class="mt-1.5 text-base leading-[1.65] text-[#454545]">
+                School and higher education, intellectual development, constitutional awareness and career preparation.
+              </p>
+            </div>
+            <div>
+              <h3 class="font-serif text-lg font-bold text-[#30217B]">Community Engagement</h3>
+              <p class="mt-1.5 text-base leading-[1.65] text-[#454545]">
+                Guiding students in rural communities towards higher education, legal rights awareness and civic responsibility.
+              </p>
+            </div>
+          </div>
+
+          <div class="pt-2">
+            <a
+              href="/about-mandal"
+              class="inline-flex min-h-[44px] items-center gap-2 border border-[#30217B] bg-white px-5 py-2.5 text-[15px] font-semibold text-[#30217B] hover:bg-[#30217B] hover:text-white transition-colors duration-200"
+            >
+              <span>Read About the Mandal</span>
+              <span aria-hidden="true">&#8594;</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Our Management (White Surface, 5-Portrait Row on Desktop, 3 Tablet, 2+Centered-5th Mobile) -->
+  <section
+    id="our-management"
+    aria-labelledby="home-our-management-heading"
+    class="border-t border-[#DDD6C8] bg-white py-12 sm:py-16 lg:py-20"
+  >
+    <div class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <div class="mb-3 h-[3px] w-12 bg-[#F28C00]" aria-hidden="true"></div>
+          <p class="text-xs sm:text-sm font-semibold tracking-wide text-[#983D16]">
+            Trust & Leadership
+          </p>
+          <h2 id="home-our-management-heading" class="section-heading mt-1.5">
+            Our Management
+          </h2>
+        </div>
+
+        <a
+          href="/management"
+          class="inline-flex min-h-[44px] self-start sm:self-auto items-center gap-1.5 text-[15px] font-semibold text-[#30217B] hover:text-[#983D16] underline decoration-[#F28C00] underline-offset-4 transition-colors duration-200"
+        >
+          <span>Read All Management Messages</span>
+          <span aria-hidden="true">&#8594;</span>
+        </a>
+      </div>
+
+      <div class="mt-8 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-5 lg:gap-6">
+        {
+          management.members.map((member, index) => {
+            const portrait = getMemberPortrait(member);
+            const isFifth = index === management.members.length - 1;
+            return (
+              <div
+                class:list={[
+                  isFifth && 'col-span-2 flex justify-center md:col-span-1 md:block',
+                ]}
+              >
+                <a
+                  href={`/management#${member.id}`}
+                  data-member-id={member.id}
+                  class:list={[
+                    'block group focus-visible:outline-2',
+                    isFifth ? 'w-[calc(50%-0.625rem)] md:w-full' : 'w-full',
+                  ]}
+                >
+                  <div class="aspect-[4/5] w-full overflow-hidden rounded-[4px] border border-[#DDD6C8] bg-[#FAF8F3] transition-colors duration-200 group-hover:border-[#30217B]">
+                    <img
+                      src={portrait.src}
+                      alt={`${member.name}, ${member.role}`}
+                      loading="eager"
+                      decoding="async"
+                      class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                      style={`object-position: ${portrait.objectPosition};`}
+                    />
+                  </div>
+                  <div class="mt-3.5 text-left">
+                    <h3 class="font-serif text-[15.5px] sm:text-[17px] font-bold leading-snug text-[#30217B] group-hover:text-[#983D16] transition-colors duration-200">
+                      {member.name}
+                    </h3>
+                    <p class="mt-1 text-[13.5px] sm:text-[14.5px] leading-snug text-[#454545]">
+                      {member.role}
+                    </p>
+                  </div>
+                </a>
+              </div>
+            );
+          })
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Founder's Message & Management Directory (Warm Ivory Surface) -->
+  <section
+    aria-labelledby="home-leadership-heading"
+    class="border-t border-[#DDD6C8] bg-[#FAF8F3] py-12 sm:py-16 lg:py-20"
+  >
+    <div class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12 items-start">
+        <!-- Founder Excerpt -->
+        <div class="lg:col-span-6">
+          <div class="mb-3 h-[3px] w-12 bg-[#F28C00]" aria-hidden="true"></div>
+          <p class="text-xs sm:text-sm font-semibold tracking-wide text-[#983D16]">Leadership Perspective</p>
+          <h2 id="home-leadership-heading" class="section-heading mt-1.5">
+            Founder’s Message
+          </h2>
+
+          <blockquote class="mt-5 border border-[#DDD6C8] border-l-4 border-l-[#F28C00] bg-white p-6 sm:p-7">
+            <p class="max-w-[56ch] font-serif text-base sm:text-[1.125rem] italic leading-[1.72] text-[#242424]">
+              “{management.homeFounderExcerpt.quote}”
+            </p>
+            <footer class="mt-5 pt-4 border-t border-[#DDD6C8] flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p class="text-base font-bold text-[#30217B]">
+                  {management.homeFounderExcerpt.author}
+                </p>
+                <p class="text-sm text-[#454545]">
+                  {management.homeFounderExcerpt.role} · {site.parentOrganisation}
+                </p>
+              </div>
+              <a
+                href={management.homeFounderExcerpt.targetHref}
+                class="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[#30217B] hover:text-[#983D16] underline decoration-[#F28C00] underline-offset-4 transition-colors duration-200"
+              >
+                <span>Read Full Message</span>
+                <span aria-hidden="true">&#8594;</span>
+              </a>
+            </footer>
+          </blockquote>
+        </div>
+
+        <!-- Management Directory -->
+        <div class="lg:col-span-6">
+          <div class="flex flex-wrap items-end justify-between gap-2 pb-3 border-b-2 border-[#30217B]">
+            <div>
+              <p class="text-xs sm:text-sm font-semibold tracking-wide text-[#983D16]">Governance</p>
+              <h2 class="section-heading mt-1">
+                Management Messages
+              </h2>
+            </div>
+            <a
+              href="/management"
+              class="inline-flex min-h-[44px] items-center gap-1.5 text-[15px] font-semibold text-[#30217B] hover:text-[#983D16] underline decoration-[#F28C00] underline-offset-4 transition-colors duration-200"
+            >
+              <span>All Messages</span>
+              <span aria-hidden="true">&#8594;</span>
+            </a>
+          </div>
+
+          <ol class="divide-y divide-[#DDD6C8] border-b border-[#DDD6C8]">
+            {
+              management.members.map((member, index) => (
+                <li>
+                  <a
+                    href={`/management#${member.id}`}
+                    class="flex min-h-[60px] items-center justify-between gap-4 py-3.5 px-2 -mx-2 hover:bg-white transition-colors duration-200 group"
+                  >
+                    <div class="flex items-baseline gap-3.5 min-w-0">
+                      <span class="text-xs font-bold tabular-nums text-[#983D16] shrink-0">
+                        0{index + 1}
+                      </span>
+                      <div class="min-w-0">
+                        <span class="block font-serif text-[1.0625rem] font-bold text-[#30217B] group-hover:text-[#101936]">
+                          {member.name}
+                        </span>
+                        <span class="block text-sm text-[#454545]">{member.role}</span>
+                      </div>
+                    </div>
+                    <span class="shrink-0 text-sm font-semibold text-[#30217B] group-hover:text-[#983D16] whitespace-nowrap transition-colors duration-200">
+                      Read Full Message <span aria-hidden="true">&#8594;</span>
+                    </span>
+                  </a>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Admission Enquiry & Direct Campus Contact Band (White Surface) -->
+  <section aria-labelledby="home-enquiry-heading" class="border-t border-[#DDD6C8] bg-white py-12 sm:py-16">
+    <div class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+      <div class="border border-[#DDD6C8] border-t-[3px] border-t-[#F28C00] bg-[#FAF8F3] p-6 sm:p-8 lg:p-10">
+        <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+          <div class="lg:col-span-6 space-y-3">
+            <p class="text-xs sm:text-sm font-semibold tracking-wide text-[#983D16]">
+              Campus & Admissions Office
+            </p>
+            <h2 id="home-enquiry-heading" class="section-heading">
+              Admission Enquiry
+            </h2>
+            <p class="max-w-[54ch] text-base sm:text-[1.0625rem] leading-[1.68] text-[#454545]">
+              Connect with {site.collegeName} directly for information regarding the proposed LL.B. and BSL LL.B. programmes or to request campus directions in Bhoom.
+            </p>
+            <div class="pt-2 flex flex-wrap gap-3">
+              <a
+                href="/contact#contact-choices"
+                data-enquiry-open
+                class="inline-flex min-h-[44px] items-center justify-center bg-[#F28C00] hover:bg-[#D67B00] px-6 py-2.5 text-[15px] font-bold text-[#101936] transition-colors duration-200"
+              >
+                Open Contact Choices
+              </a>
+              <a
+                href="/contact"
+                class="inline-flex min-h-[44px] items-center justify-center border border-[#30217B] bg-white px-5 py-2.5 text-[15px] font-semibold text-[#30217B] hover:bg-[#30217B] hover:text-white transition-colors duration-200"
+              >
+                Contact Details
+              </a>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 border-t lg:border-t-0 lg:border-l border-[#DDD6C8] pt-6 lg:pt-0 lg:pl-8 grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div>
+              <h3 class="text-xs font-semibold tracking-wide text-[#454545]">Telephone</h3>
+              <ul class="mt-2 space-y-0.5">
+                {
+                  site.contact.phones.map((phone) => (
+                    <li>
+                      <a
+                        href={phone.href}
+                        class="inline-flex min-h-[40px] items-center text-base font-semibold tabular-nums text-[#30217B] hover:text-[#983D16] transition-colors duration-200"
+                      >
+                        {phone.display}
+                      </a>
+                    </li>
+                  ))
+                }
+              </ul>
+            </div>
+
+            <div class="space-y-4">
+              <div>
+                <h3 class="text-xs font-semibold tracking-wide text-[#454545]">Email</h3>
+                <a
+                  href={`mailto:${site.contact.email}`}
+                  class="mt-1 inline-flex min-h-[40px] items-center text-[15px] font-semibold text-[#30217B] hover:text-[#983D16] underline decoration-[#F28C00] underline-offset-4 break-all transition-colors duration-200"
+                >
+                  {site.contact.email}
+                </a>
+              </div>
+
+              <div>
+                <h3 class="text-xs font-semibold tracking-wide text-[#454545]">Location</h3>
+                <p class="mt-1 text-sm leading-relaxed text-[#242424]">
+                  {site.contact.collegeAddress}
+                </p>
+                <a
+                  href={site.contact.mapUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="mt-1 inline-flex min-h-[40px] items-center gap-1.5 text-sm font-semibold text-[#30217B] hover:text-[#983D16] underline decoration-[#F28C00] underline-offset-4 transition-colors duration-200"
+                >
+                  <span>Get Directions</span>
+                  <span aria-hidden="true">&#8599;</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

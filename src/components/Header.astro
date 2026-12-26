@@ -1,0 +1,537 @@
+---
+import { site, hasNotices } from '../lib/content';
+
+interface Props {
+  currentPath: string;
+}
+
+interface NavChild {
+  label: string;
+  href: string;
+  isEnquiry?: boolean;
+}
+
+interface NavItem {
+  id: string;
+  label: string;
+  href: string;
+  children?: NavChild[];
+}
+
+const { currentPath } = Astro.props;
+const showNotices = hasNotices();
+const showUniversity = Boolean(
+  site.universityReference?.showInHeader && site.universityReference?.name
+);
+
+const normalizePath = (path: string) => {
+  if (path === '/') return '/';
+  return path.replace(/\/+$/, '');
+};
+
+const activePath = normalizePath(currentPath);
+
+const navItems: NavItem[] = [
+  { id: 'home', label: 'Home', href: '/' },
+  {
+    id: 'about',
+    label: 'About Us',
+    href: '/about-mandal',
+    children: [
+      { label: 'About the Mandal', href: '/about-mandal' },
+      { label: 'Educational Work', href: '/about-mandal#educational-work' },
+      { label: 'Legal Education in Bhoom', href: '/about-mandal#legal-education-bhoom' },
+      { label: 'Institutional Identity', href: '/about-mandal#identity' },
+    ],
+  },
+  {
+    id: 'management',
+    label: 'Management',
+    href: '/management',
+    children: [
+      { label: 'Overview & Messages', href: '/management' },
+      { label: 'Shri. Suhas U. Sarwade', href: '/management#suhas-sarwade' },
+      { label: 'Dr. Sanskar Suhas Sarwade', href: '/management#sanskar-sarwade' },
+      { label: 'Shrimati Seema Suhas Sarwade', href: '/management#seema-sarwade' },
+      { label: 'Mr. Pravin B. Sarwade', href: '/management#pravin-sarwade' },
+      { label: 'Dr. Sayali Suhas Sarwade', href: '/management#sayali-sarwade' },
+    ],
+  },
+  {
+    id: 'academics',
+    label: 'Academics',
+    href: '/academics',
+    children: [
+      { label: 'Proposed Programmes', href: '/academics' },
+      { label: 'LL.B. — Three Year Course', href: '/academics#llb' },
+      { label: 'BSL LL.B. — Five Year Course', href: '/academics#bsl-llb' },
+    ],
+  },
+  {
+    id: 'admissions',
+    label: 'Admissions',
+    href: '/contact#contact-choices',
+    children: [
+      { label: 'Admission Enquiry', href: '/contact#contact-choices', isEnquiry: true },
+      { label: 'Proposed Programmes & Electives', href: '/academics' },
+      { label: 'Campus Address & Directions', href: '/contact' },
+    ],
+  },
+  ...(showNotices
+    ? [
+        {
+          id: 'student-corner',
+          label: 'Student Corner',
+          href: '/#notices',
+          children: [{ label: 'Dated Notices', href: '/#notices' }],
+        },
+      ]
+    : []),
+  { id: 'contact', label: 'Contact Us', href: '/contact' },
+];
+
+const isItemActive = (item: NavItem) => {
+  if (item.href === '/') return activePath === '/';
+  if (item.id === 'admissions') return false;
+  if (item.href.startsWith('/#')) return false;
+  return activePath === normalizePath(item.href);
+};
+---
+
+<!-- LEVEL 1: Top Motto Bar (#251B62) -->
+<div data-theme="dark" class="bg-[#251B62] text-white border-b border-white/10">
+  <div class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 min-h-[38px] py-1 flex items-center justify-center lg:justify-between gap-4">
+    <p
+      lang="mr"
+      class="m-0 font-devanagari text-[13.5px] sm:text-sm font-medium leading-[1.7] text-white text-center lg:text-left"
+    >
+      {site.motto}
+    </p>
+
+    <div class="hidden lg:flex items-center gap-5 text-[13px] text-[#FAF8F3]/95 shrink-0">
+      <a
+        href={site.contact.phones[0].href}
+        class="inline-flex items-center gap-1.5 hover:text-[#FFB547] transition-colors duration-200 tabular-nums"
+      >
+        <svg class="h-3.5 w-3.5 text-[#F28C00]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z" />
+        </svg>
+        <span>{site.contact.phones[0].display}</span>
+      </a>
+      <span class="h-3 w-px bg-white/25" aria-hidden="true"></span>
+      <a
+        href={`mailto:${site.contact.email}`}
+        class="inline-flex items-center gap-1.5 hover:text-[#FFB547] transition-colors duration-200"
+      >
+        <svg class="h-3.5 w-3.5 text-[#F28C00]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="2" y="4" width="20" height="16" rx="1" />
+          <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+        </svg>
+        <span>{site.contact.email}</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- LEVEL 2: Clean White Branding Header (Logo + 3-Line Branding Hierarchy + Admission Enquiry CTA) -->
+<header id="branding-masthead" class="bg-white">
+  <div class="mx-auto max-w-[1280px] px-3.5 sm:px-6 lg:px-8 py-2 sm:py-3 lg:py-3.5">
+    <div class="flex items-center justify-between gap-2.5 sm:gap-5">
+      <div class="flex items-center gap-2.5 sm:gap-4 lg:gap-5 min-w-0">
+        <a href="/" class="shrink-0 block focus-visible:outline-2" aria-label={`${site.collegeName} home`}>
+          <img
+            src="/logo.png"
+            alt="Yuva Shikshan Prasarak Mandal official logo"
+            class="w-[52px] min-[390px]:w-[58px] sm:w-[82px] lg:w-[98px] h-auto object-contain block"
+            loading="eager"
+            decoding="async"
+          />
+        </a>
+
+        <div class="min-w-0 flex flex-col justify-center gap-0.5 lg:gap-1">
+          <p class="m-0 text-[12px] min-[390px]:text-[13px] sm:text-[14px] lg:text-[17px] font-medium leading-[1.25] text-[#454545]">
+            {site.parentOrganisation}
+          </p>
+
+          <a
+            href="/"
+            aria-current={activePath === '/' ? 'page' : undefined}
+            class="inline-block font-serif text-[1.3125rem] min-[390px]:text-[1.4375rem] sm:text-[1.75rem] lg:text-[2.375rem] font-bold leading-[1.12] tracking-[-0.015em] text-[#30217B] hover:text-[#251B62] transition-colors duration-200"
+          >
+            {site.collegeName}
+          </a>
+
+          {
+            showUniversity && (
+              <p class="hidden sm:block m-0 font-sans sm:text-[14.5px] lg:text-[16.5px] font-semibold leading-[1.32] text-[#983D16]">
+                {site.universityReference.name}
+              </p>
+            )
+          }
+        </div>
+      </div>
+
+      <div class="flex shrink-0 items-center gap-3">
+        <a
+          href="/contact#contact-choices"
+          data-enquiry-open
+          class="hidden md:inline-flex min-h-[44px] items-center gap-2.5 bg-[#F28C00] hover:bg-[#D67B00] px-4 lg:px-5 py-2.5 text-sm font-bold text-[#101936] transition-colors duration-200 group"
+        >
+          <span>Admission Enquiry</span>
+          <svg
+            class="h-4 w-4 text-[#101936] group-hover:translate-x-0.5 transition-transform duration-200"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            aria-hidden="true"
+          >
+            <path d="M5 12h14" />
+            <path d="m13 6 6 6-6 6" />
+          </svg>
+        </a>
+
+        <button
+          id="mobile-menu-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="mobile-nav-drawer"
+          aria-label="Open navigation menu"
+          class="md:hidden inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 border border-[#DDD6C8] bg-white px-2.5 text-sm font-semibold text-[#30217B] hover:border-[#30217B] transition-colors duration-200"
+        >
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+          <span class="hidden min-[412px]:inline">Menu</span>
+        </button>
+      </div>
+    </div>
+
+    {
+      showUniversity && (
+        <div class="sm:hidden mt-1.5 pt-1.5 border-t border-[#DDD6C8]/70">
+          <p class="m-0 font-sans text-[13px] min-[390px]:text-[13.5px] font-semibold leading-[1.32] text-[#983D16]">
+            {site.universityReference.name}
+          </p>
+        </div>
+      )
+    }
+  </div>
+</header>
+
+<!-- LEVEL 3: Compact Sticky Navigation Bar (#101936) -->
+<nav
+  id="primary-sticky-nav"
+  data-theme="dark"
+  aria-label="Primary navigation"
+  class="hidden md:block sticky top-0 z-40 bg-[#101936] text-white border-t border-white/10 border-b border-[#F28C00]/65"
+>
+  <div class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 min-h-[44px]">
+    <ul class="flex items-center gap-1 lg:gap-2">
+      {
+        navItems.map((item) => {
+          const active = isItemActive(item);
+          const hasChildren = Boolean(item.children && item.children.length > 0);
+          return (
+            <li class="relative group" data-nav-item={item.id}>
+              <div class="flex items-center">
+                <a
+                  href={item.href}
+                  aria-current={active ? 'page' : undefined}
+                  aria-haspopup={hasChildren ? 'true' : undefined}
+                  data-enquiry-open={item.id === 'admissions' ? '' : undefined}
+                  class:list={[
+                    'nav-link-underline inline-flex min-h-[44px] items-center gap-1.5 px-3 lg:px-3.5 text-[14px] lg:text-[15px] font-medium transition-colors duration-200',
+                    active
+                      ? 'text-[#FFB547] font-semibold bg-white/[0.04]'
+                      : 'text-white/95 hover:text-[#FFB547]',
+                  ]}
+                >
+                  <span>{item.label}</span>
+                  {hasChildren && (
+                    <svg
+                      class="h-3.5 w-3.5 opacity-75 group-hover:opacity-100 transition-transform duration-200 group-hover:rotate-180"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      aria-hidden="true"
+                    >
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  )}
+                </a>
+              </div>
+
+              {hasChildren && (
+                <div
+                  class="invisible opacity-0 translate-y-1 group-hover:visible group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:visible group-focus-within:opacity-100 group-focus-within:translate-y-0 transition-all duration-200 absolute left-0 top-full z-50 min-w-[264px] bg-white text-[#242424] border border-[#DDD6C8] border-t-2 border-t-[#F28C00] py-1 shadow-sm"
+                >
+                  <ul class="divide-y divide-[#DDD6C8]/60">
+                    {item.children!.map((child) => (
+                      <li>
+                        <a
+                          href={child.href}
+                          data-enquiry-open={child.isEnquiry ? '' : undefined}
+                          class="block px-4 py-2.5 text-[14px] font-medium text-[#242424] hover:bg-[#FAF8F3] hover:text-[#30217B] transition-colors duration-150"
+                        >
+                          {child.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </li>
+          );
+        })
+      }
+    </ul>
+
+    <div
+      id="sticky-nav-cta"
+      class="hidden lg:flex items-center gap-4 opacity-0 pointer-events-none transition-opacity duration-200"
+    >
+      <span class="text-xs font-serif font-semibold text-[#FAF8F3]/85">
+        {site.collegeName}
+      </span>
+      <a
+        href="/contact#contact-choices"
+        data-enquiry-open
+        class="inline-flex min-h-[34px] items-center gap-1.5 bg-[#F28C00] hover:bg-[#D67B00] px-3.5 py-1 text-xs font-bold text-[#101936] transition-colors duration-200"
+      >
+        <span>Admission Enquiry</span>
+        <span aria-hidden="true">&#8594;</span>
+      </a>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile Slide-In Navigation Drawer -->
+<div
+  id="mobile-nav-backdrop"
+  class="fixed inset-0 z-50 md:hidden hidden bg-[#101936]/70"
+  aria-hidden="true"
+></div>
+
+<aside
+  id="mobile-nav-drawer"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Mobile navigation drawer"
+  class="fixed inset-y-0 right-0 z-50 md:hidden w-[min(86vw,340px)] bg-white text-[#242424] border-l border-[#DDD6C8] translate-x-full transition-transform duration-200 flex flex-col hidden"
+>
+  <div class="flex items-center justify-between gap-3 border-b border-[#DDD6C8] px-4 py-3 bg-[#FAF8F3]">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <img src="/logo.png" alt="" class="w-10 h-auto object-contain shrink-0" />
+      <div class="min-w-0">
+        <p class="text-[10.5px] font-medium text-[#454545] leading-tight">{site.parentOrganisation}</p>
+        <p class="font-serif text-[14px] font-bold text-[#30217B] leading-snug">{site.collegeName}</p>
+      </div>
+    </div>
+    <button
+      id="mobile-menu-close"
+      type="button"
+      aria-label="Close navigation menu"
+      class="inline-flex h-11 w-11 shrink-0 items-center justify-center border border-[#DDD6C8] bg-white text-[#30217B] hover:border-[#30217B]"
+    >
+      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <line x1="6" y1="6" x2="18" y2="18" />
+        <line x1="6" y1="18" x2="18" y2="6" />
+      </svg>
+    </button>
+  </div>
+
+  <nav aria-label="Mobile navigation" class="flex-1 overflow-y-auto px-4 pt-3 pb-6">
+    <ul class="divide-y divide-[#DDD6C8]">
+      {
+        navItems.map((item) => {
+          const active = isItemActive(item);
+          const hasChildren = Boolean(item.children && item.children.length > 0);
+          return (
+            <li class="py-1">
+              {hasChildren ? (
+                <div>
+                  <div class="flex items-center justify-between gap-2">
+                    <a
+                      href={item.href}
+                      data-enquiry-open={item.id === 'admissions' ? '' : undefined}
+                      class:list={[
+                        'flex-1 min-h-[44px] inline-flex items-center text-[15.5px]',
+                        active ? 'font-bold text-[#30217B]' : 'font-semibold text-[#242424]',
+                      ]}
+                    >
+                      {item.label}
+                    </a>
+                    <button
+                      type="button"
+                      data-mobile-submenu-toggle={item.id}
+                      aria-expanded="false"
+                      aria-controls={`mobile-submenu-${item.id}`}
+                      aria-label={`Toggle ${item.label} submenu`}
+                      class="inline-flex h-11 w-11 items-center justify-center text-[#30217B] hover:bg-[#FAF8F3]"
+                    >
+                      <svg
+                        data-chevron
+                        class="h-4 w-4 transition-transform duration-200"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        aria-hidden="true"
+                      >
+                        <path d="m6 9 6 6 6-6" />
+                      </svg>
+                    </button>
+                  </div>
+                  <ul
+                    id={`mobile-submenu-${item.id}`}
+                    class="hidden pl-3 pb-2 space-y-0.5 border-l-2 border-[#F28C00] ml-1 mb-1"
+                  >
+                    {item.children!.map((child) => (
+                      <li>
+                        <a
+                          href={child.href}
+                          data-enquiry-open={child.isEnquiry ? '' : undefined}
+                          class="flex min-h-[44px] items-center py-1.5 px-2 text-sm text-[#454545] hover:text-[#30217B] hover:bg-[#FAF8F3]"
+                        >
+                          {child.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : (
+                <a
+                  href={item.href}
+                  aria-current={active ? 'page' : undefined}
+                  class:list={[
+                    'flex min-h-[44px] items-center justify-between text-[15.5px]',
+                    active ? 'font-bold text-[#30217B]' : 'font-semibold text-[#242424]',
+                  ]}
+                >
+                  <span>{item.label}</span>
+                  {active && <span aria-hidden="true" class="h-2 w-2 bg-[#F28C00]" />}
+                </a>
+              )}
+            </li>
+          );
+        })
+      }
+    </ul>
+  </nav>
+
+  <div class="border-t border-[#DDD6C8] bg-[#FAF8F3] p-4 space-y-2.5">
+    <a
+      href="/contact#contact-choices"
+      data-enquiry-open
+      class="flex min-h-[44px] w-full items-center justify-center gap-2 bg-[#F28C00] hover:bg-[#D67B00] px-4 py-2.5 text-sm font-bold text-[#101936] transition-colors duration-200"
+    >
+      <span>Admission Enquiry</span>
+      <span aria-hidden="true">&#8594;</span>
+    </a>
+    <div class="flex flex-col text-xs text-[#454545]">
+      <a href={site.contact.phones[0].href} class="inline-flex min-h-[38px] items-center gap-2 font-semibold text-[#30217B]">
+        <span>Phone: {site.contact.phones[0].display}</span>
+      </a>
+      <a href={`mailto:${site.contact.email}`} class="inline-flex min-h-[38px] items-center gap-2 text-[#30217B] break-all">
+        <span>{site.contact.email}</span>
+      </a>
+    </div>
+  </div>
+</aside>
+
+<script>
+  (() => {
+    const toggle = document.getElementById('mobile-menu-toggle') as HTMLButtonElement | null;
+    const closeBtn = document.getElementById('mobile-menu-close') as HTMLButtonElement | null;
+    const drawer = document.getElementById('mobile-nav-drawer');
+    const backdrop = document.getElementById('mobile-nav-backdrop');
+    const masthead = document.getElementById('branding-masthead');
+    const stickyCta = document.getElementById('sticky-nav-cta');
+
+    if (masthead && stickyCta && 'IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          const pastMasthead = !entry.isIntersecting;
+          stickyCta.classList.toggle('opacity-0', !pastMasthead);
+          stickyCta.classList.toggle('pointer-events-none', !pastMasthead);
+        },
+        { threshold: 0 }
+      );
+      observer.observe(masthead);
+    }
+
+    if (!toggle || !drawer || !backdrop) return;
+
+    const openDrawer = () => {
+      drawer.classList.remove('hidden');
+      backdrop.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        drawer.classList.remove('translate-x-full');
+      });
+      toggle.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+      closeBtn?.focus();
+    };
+
+    const closeDrawer = (restoreFocus = false) => {
+      drawer.classList.add('translate-x-full');
+      backdrop.classList.add('hidden');
+      toggle.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+      window.setTimeout(() => {
+        if (toggle.getAttribute('aria-expanded') === 'false') {
+          drawer.classList.add('hidden');
+        }
+      }, 220);
+      if (restoreFocus) {
+        toggle.focus();
+      }
+    };
+
+    toggle.addEventListener('click', () => {
+      const isOpen = toggle.getAttribute('aria-expanded') === 'true';
+      if (isOpen) closeDrawer(true);
+      else openDrawer();
+    });
+
+    closeBtn?.addEventListener('click', () => closeDrawer(true));
+    backdrop.addEventListener('click', () => closeDrawer(true));
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+        event.preventDefault();
+        closeDrawer(true);
+      }
+    });
+
+    drawer.querySelectorAll<HTMLButtonElement>('[data-mobile-submenu-toggle]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.mobileSubmenuToggle;
+        const panel = id ? document.getElementById(`mobile-submenu-${id}`) : null;
+        const chevron = btn.querySelector<HTMLElement>('[data-chevron]');
+        if (!panel) return;
+        const isOpen = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+        panel.classList.toggle('hidden', isOpen);
+        chevron?.classList.toggle('rotate-180', !isOpen);
+      });
+    });
+
+    drawer.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => {
+        closeDrawer(false);
+      });
+    });
+
+    const mdQuery = window.matchMedia('(min-width: 768px)');
+    mdQuery.addEventListener('change', (e) => {
+      if (e.matches && toggle.getAttribute('aria-expanded') === 'true') {
+        closeDrawer(false);
+      }
+    });
+  })();
+</script>

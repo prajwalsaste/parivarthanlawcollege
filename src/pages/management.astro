@@ -1,0 +1,419 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { site, management, getMemberPortrait } from '../lib/content';
+---
+
+<BaseLayout
+  title={`Management | ${site.collegeName}`}
+  description={`Leadership messages from the President and Founder, Vice President, Secretary, Treasurer and Trustee of ${site.parentOrganisation} for ${site.collegeName}.`}
+>
+  <PageHeader
+    sectionLabel="Governance & Leadership"
+    title="Management"
+    intro={`Messages from the office-bearers and trustees of ${site.parentOrganisation} regarding the vision and establishment of ${site.collegeName}.`}
+    currentPage="Management"
+  />
+
+  <section class="bg-[#FAF8F3] py-12 sm:py-16">
+    <div class="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 gap-8 md:grid-cols-12 md:gap-8 lg:gap-12 items-start">
+        <!-- Compact Name Index (Desktop & Tablet) -->
+        <aside
+          aria-label="Management directory index"
+          class="hidden md:block md:col-span-4 md:sticky md:top-20"
+        >
+          <div class="border border-[#DDD6C8] border-t-[3px] border-t-[#30217B] bg-white p-5 sm:p-6">
+            <h2 class="font-serif text-xl font-bold text-[#30217B] pb-3 border-b border-[#DDD6C8]">
+              Leadership Index
+            </h2>
+            <nav aria-label="Jump to management member">
+              <ol class="divide-y divide-[#DDD6C8]">
+                {
+                  management.members.map((member, index) => (
+                    <li>
+                      <a
+                        href={`#${member.id}`}
+                        data-index-link={member.id}
+                        class="flex items-baseline gap-3 py-3 text-[15px] transition-colors duration-200 hover:text-[#983D16] group"
+                      >
+                        <span class="text-xs font-bold tabular-nums text-[#983D16] shrink-0">
+                          0{index + 1}
+                        </span>
+                        <span>
+                          <span class="block font-serif font-bold text-[#30217B] group-hover:text-[#101936]">
+                            {member.name}
+                          </span>
+                          <span class="block text-xs text-[#454545] mt-0.5">
+                            {member.role}
+                          </span>
+                        </span>
+                      </a>
+                    </li>
+                  ))
+                }
+              </ol>
+            </nav>
+          </div>
+        </aside>
+
+        <!-- Full Messages Column -->
+        <div class="md:col-span-8 space-y-6 md:space-y-8">
+          {
+            management.members.map((member, idx) => {
+              const isFounder = member.id === 'suhas-sarwade' || idx === 0;
+              const portrait = getMemberPortrait(member);
+              const leadCount = member.paragraphs.length > 2 ? 2 : member.paragraphs.length;
+              const leadParagraphs = member.paragraphs.slice(0, leadCount);
+              const extraParagraphs = member.paragraphs.slice(leadCount);
+              const hasMore = extraParagraphs.length > 0;
+
+              return (
+                <article
+                  id={member.id}
+                  data-member-id={member.id}
+                  aria-labelledby={`heading-desktop-${member.id}`}
+                  class:list={[
+                    'scroll-mt-24 border bg-white',
+                    isFounder
+                      ? 'border-[#30217B] border-t-4 border-t-[#F28C00]'
+                      : 'border-[#DDD6C8] border-t-[3px] border-t-[#30217B]',
+                  ]}
+                >
+                  <!-- Mobile Expandable Heading -->
+                  <h2 class="md:hidden">
+                    <button
+                      type="button"
+                      data-management-toggle={member.id}
+                      aria-expanded="true"
+                      aria-controls={`panel-${member.id}`}
+                      class:list={[
+                        'flex w-full min-h-[64px] items-center justify-between gap-3 px-4 py-4 text-left transition-colors duration-200',
+                        isFounder
+                          ? 'bg-[#30217B] text-white'
+                          : 'bg-[#FAF8F3] text-[#30217B] hover:bg-white',
+                      ]}
+                    >
+                      <span class="min-w-0">
+                        <span
+                          class:list={[
+                            'block font-serif text-lg font-bold leading-snug',
+                            isFounder ? 'text-white' : 'text-[#30217B]',
+                          ]}
+                        >
+                          {member.name}
+                        </span>
+                        <span
+                          class:list={[
+                            'mt-0.5 block text-sm font-semibold',
+                            isFounder ? 'text-[#F28C00]' : 'text-[#983D16]',
+                          ]}
+                        >
+                          {member.role}
+                        </span>
+                      </span>
+                      <span
+                        data-toggle-indicator
+                        aria-hidden="true"
+                        class:list={[
+                          'inline-flex h-9 w-9 shrink-0 items-center justify-center border text-lg font-semibold',
+                          isFounder
+                            ? 'border-white/30 bg-[#101936] text-white'
+                            : 'border-[#DDD6C8] bg-white text-[#30217B]',
+                        ]}
+                      >
+                        &#8722;
+                      </span>
+                    </button>
+                  </h2>
+
+                  <!-- Desktop Heading (Founder gets Deep Indigo header prominence) -->
+                  <div
+                    class:list={[
+                      'hidden md:flex items-start justify-between gap-4 border-b px-6 py-5',
+                      isFounder
+                        ? 'bg-[#30217B] border-[#30217B] text-white'
+                        : 'bg-[#FAF8F3]/75 border-[#DDD6C8]',
+                    ]}
+                  >
+                    <div>
+                      {isFounder && (
+                        <p class="mb-1 text-xs font-semibold tracking-wide text-[#F28C00]">
+                          Founding Message · {site.parentOrganisation}
+                        </p>
+                      )}
+                      <h2
+                        id={`heading-desktop-${member.id}`}
+                        class:list={[
+                          'font-serif font-bold',
+                          isFounder
+                            ? 'text-[1.75rem] text-white'
+                            : 'text-2xl text-[#30217B]',
+                        ]}
+                      >
+                        {member.name}
+                      </h2>
+                      <p
+                        class:list={[
+                          'mt-1 text-sm font-semibold',
+                          isFounder ? 'text-[#FAF8F3]/85' : 'text-[#983D16]',
+                        ]}
+                      >
+                        {member.role}
+                      </p>
+                    </div>
+                    <a
+                      href={`#${member.id}`}
+                      aria-label={`Direct link to message from ${member.name}`}
+                      class:list={[
+                        'inline-flex min-h-[38px] shrink-0 items-center border px-3.5 py-1 text-xs font-semibold transition-colors duration-200',
+                        isFounder
+                          ? 'border-white/30 bg-[#101936] text-white hover:border-[#F28C00] hover:text-[#F28C00]'
+                          : 'border-[#DDD6C8] bg-white text-[#30217B] hover:border-[#30217B]',
+                      ]}
+                    >
+                      Direct link
+                    </a>
+                  </div>
+
+                  <!-- Photograph + Message Body (Mobile: centered above, Desktop: left portrait / right message) -->
+                  <div
+                    id={`panel-${member.id}`}
+                    data-management-panel={member.id}
+                    class="px-5 py-6 sm:px-7 sm:py-7 md:!block border-t border-[#DDD6C8] md:border-t-0"
+                  >
+                    <div class="flex flex-col md:flex-row gap-6 lg:gap-7 items-start">
+                      <div
+                        class:list={[
+                          'mx-auto md:mx-0 shrink-0',
+                          isFounder
+                            ? 'w-[200px] sm:w-[216px] md:w-[175px] lg:w-[212px]'
+                            : 'w-[184px] sm:w-[200px] md:w-[155px] lg:w-[185px]',
+                        ]}
+                      >
+                        <div
+                          class:list={[
+                            'aspect-[4/5] w-full overflow-hidden rounded-[4px] bg-[#FAF8F3]',
+                            isFounder
+                              ? 'border-2 border-[#30217B]/25'
+                              : 'border border-[#DDD6C8]',
+                          ]}
+                        >
+                          <img
+                            src={portrait.src}
+                            alt={`${member.name} — ${member.role}`}
+                            loading="eager"
+                            decoding="async"
+                            class="h-full w-full object-cover"
+                            style={`object-position: ${portrait.objectPosition};`}
+                          />
+                        </div>
+                      </div>
+
+                      <div class="flex-1 min-w-0 w-full">
+                        {member.subHeading && (
+                          <h3 class="mb-4 font-serif text-lg sm:text-xl font-bold text-[#30217B] pb-2 border-b border-[#DDD6C8]">
+                            {member.subHeading}
+                          </h3>
+                        )}
+
+                        <div class="space-y-4">
+                          {leadParagraphs.map((paragraph) => (
+                            <p class="max-w-[65ch] text-base sm:text-[1.0625rem] leading-[1.72] text-[#242424]">
+                              {paragraph}
+                            </p>
+                          ))}
+                        </div>
+
+                        {hasMore ? (
+                          <>
+                            <div
+                              id={`more-${member.id}`}
+                              data-read-more-panel={member.id}
+                              class="editorial-collapse mt-4"
+                            >
+                              <div>
+                                <div class="space-y-4 pt-1">
+                                  {extraParagraphs.map((paragraph) => (
+                                    <p class="max-w-[65ch] text-base sm:text-[1.0625rem] leading-[1.72] text-[#242424]">
+                                      {paragraph}
+                                    </p>
+                                  ))}
+
+                                  {member.signOff && member.signOff.length > 0 && (
+                                    <div class="mt-6 border-t border-[#DDD6C8] pt-4 text-[15px] font-semibold leading-relaxed text-[#30217B]">
+                                      {member.signOff.map((line) => (
+                                        <p>{line}</p>
+                                      ))}
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+
+                            <div class="mt-5 pt-4 border-t border-[#DDD6C8] flex flex-wrap items-center justify-between gap-3">
+                              <button
+                                type="button"
+                                data-read-more-btn={member.id}
+                                aria-expanded="true"
+                                aria-controls={`more-${member.id}`}
+                                class="inline-flex min-h-[44px] items-center gap-2 border border-[#30217B] bg-white px-4 py-2 text-sm font-semibold text-[#30217B] hover:bg-[#30217B] hover:text-white transition-colors duration-200"
+                              >
+                                <span data-read-more-label>Show Less</span>
+                                <span data-read-more-arrow aria-hidden="true">&#8593;</span>
+                              </button>
+
+                              <a
+                                href={`#${member.id}`}
+                                aria-label={`Direct link to message from ${member.name}`}
+                                class="md:hidden inline-flex min-h-[44px] items-center text-xs font-semibold text-[#30217B] underline decoration-[#F28C00] underline-offset-4"
+                              >
+                                Direct link
+                              </a>
+                            </div>
+                          </>
+                        ) : (
+                          <>
+                            {member.signOff && member.signOff.length > 0 && (
+                              <div class="mt-6 border-t border-[#DDD6C8] pt-4 text-[15px] font-semibold leading-relaxed text-[#30217B]">
+                                {member.signOff.map((line) => (
+                                  <p>{line}</p>
+                                ))}
+                              </div>
+                            )}
+                            <div class="mt-5 pt-3 border-t border-[#DDD6C8] md:hidden">
+                              <a
+                                href={`#${member.id}`}
+                                aria-label={`Direct link to message from ${member.name}`}
+                                class="inline-flex min-h-[44px] items-center text-xs font-semibold text-[#30217B] underline decoration-[#F28C00] underline-offset-4"
+                              >
+                                Direct link to {member.name}
+                              </a>
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              );
+            })
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (() => {
+      const toggles = Array.from(
+        document.querySelectorAll<HTMLButtonElement>('[data-management-toggle]')
+      );
+      const panels = Array.from(
+        document.querySelectorAll<HTMLElement>('[data-management-panel]')
+      );
+      const readMoreButtons = Array.from(
+        document.querySelectorAll<HTMLButtonElement>('[data-read-more-btn]')
+      );
+
+      const setPanelState = (id: string, open: boolean) => {
+        const btn = document.querySelector<HTMLButtonElement>(
+          `[data-management-toggle="${id}"]`
+        );
+        const panel = document.querySelector<HTMLElement>(
+          `[data-management-panel="${id}"]`
+        );
+        const indicator = btn?.querySelector<HTMLElement>('[data-toggle-indicator]');
+        if (!btn || !panel) return;
+
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        panel.classList.toggle('hidden', !open);
+        if (indicator) {
+          indicator.textContent = open ? '−' : '+';
+        }
+      };
+
+      const setReadMoreState = (id: string, expanded: boolean) => {
+        const btn = document.querySelector<HTMLButtonElement>(
+          `[data-read-more-btn="${id}"]`
+        );
+        const extra = document.querySelector<HTMLElement>(
+          `[data-read-more-panel="${id}"]`
+        );
+        const label = btn?.querySelector<HTMLElement>('[data-read-more-label]');
+        const arrow = btn?.querySelector<HTMLElement>('[data-read-more-arrow]');
+        if (!btn || !extra || !label) return;
+
+        btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        extra.classList.toggle('is-collapsed', !expanded);
+        extra.setAttribute('aria-hidden', expanded ? 'false' : 'true');
+        label.textContent = expanded ? 'Show Less' : 'Read Full Message';
+        if (arrow) {
+          arrow.innerHTML = expanded ? '&#8593;' : '&#8595;';
+        }
+      };
+
+      const syncFromHash = () => {
+        const hashId = window.location.hash.replace(/^#/, '');
+        const isMobile = window.matchMedia('(max-width: 767px)').matches;
+
+        readMoreButtons.forEach((btn) => {
+          const id = btn.dataset.readMoreBtn;
+          if (!id) return;
+          setReadMoreState(id, id === hashId);
+        });
+
+        if (!isMobile) {
+          panels.forEach((p) => p.classList.remove('hidden'));
+          toggles.forEach((t) => t.setAttribute('aria-expanded', 'true'));
+        } else {
+          const matched = toggles.some((t) => t.dataset.managementToggle === hashId);
+          const openId = matched ? hashId : toggles[0]?.dataset.managementToggle;
+
+          toggles.forEach((t) => {
+            const id = t.dataset.managementToggle;
+            if (!id) return;
+            setPanelState(id, id === openId);
+          });
+        }
+
+        if (hashId) {
+          const article = document.getElementById(hashId);
+          if (article) {
+            requestAnimationFrame(() => {
+              article.scrollIntoView({ block: 'start', behavior: 'auto' });
+            });
+          }
+        }
+      };
+
+      toggles.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.managementToggle;
+          if (!id) return;
+          const isOpen = btn.getAttribute('aria-expanded') === 'true';
+          setPanelState(id, !isOpen);
+        });
+      });
+
+      readMoreButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.readMoreBtn;
+          if (!id) return;
+          const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+          setReadMoreState(id, !isExpanded);
+        });
+      });
+
+      syncFromHash();
+      window.addEventListener('hashchange', syncFromHash);
+      window.matchMedia('(max-width: 767px)').addEventListener('change', () => {
+        const isMobile = window.matchMedia('(max-width: 767px)').matches;
+        if (!isMobile) {
+          panels.forEach((p) => p.classList.remove('hidden'));
+          toggles.forEach((t) => t.setAttribute('aria-expanded', 'true'));
+        }
+      });
+    })();
+  </script>
+</BaseLayout>

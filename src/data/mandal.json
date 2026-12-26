@@ -1,0 +1,85 @@
+{
+  "homeStory": {
+    "title": "About the Mandal",
+    "organisation": "Yuva Shikshan Prasarak Mandal, Terkheda",
+    "paragraphs": [
+      "Our educational work began in Terkheda in 1990, Taluka Washi, District Dharashiv, Maharashtra, with Yuva Shikshan Prasarak Mandal working to expand access to education for students from different social and educational backgrounds.",
+      "Over the years, the Mandal has supported school and higher education, professional learning and career preparation. Parivartan Law College, Bhoom, is a separate, proposed legal education initiative established by the Mandal to broaden professional study in Bhoom."
+    ],
+    "facts": [
+      {
+        "label": "Parent body",
+        "value": "Yuva Shikshan Prasarak Mandal"
+      },
+      {
+        "label": "Mandal established",
+        "value": "1990 (Terkheda)"
+      },
+      {
+        "label": "Registered location",
+        "value": "Terkheda, Taluka Washi, District Dharashiv"
+      },
+      {
+        "label": "Proposed law college",
+        "value": "Parivartan Law College, Bhoom"
+      }
+    ]
+  },
+  "pageTitle": "About the Mandal",
+  "sections": [
+    {
+      "id": "overview",
+      "heading": "Yuva Shikshan Prasarak Mandal, Terkheda",
+      "body": "Established in 1990 in Terkheda, Taluka Washi, District Dharashiv, Maharashtra, Yuva Shikshan Prasarak Mandal works to expand access to education for students from different social and educational backgrounds."
+    },
+    {
+      "id": "educational-work",
+      "heading": "Educational work",
+      "body": "The Mandal supports school and higher education, professional learning and career preparation. Its priorities include intellectual and personal development, constitutional awareness and community education."
+    },
+    {
+      "id": "governance",
+      "heading": "How the Mandal works",
+      "body": "The management team plans institutional development, coordinates academic activities and oversees infrastructure and governance. It also works with educational and professional bodies and coordinates regulatory compliance."
+    },
+    {
+      "id": "students-and-careers",
+      "heading": "Students and careers",
+      "body": "Former students and beneficiaries of the Mandal have pursued careers in civil and administrative services, healthcare, teaching, social work, law and technical professions."
+    },
+    {
+      "id": "community-engagement",
+      "heading": "Community engagement",
+      "body": "The Mandal encourages students in rural communities to explore higher education and professional careers. Its community work promotes social responsibility and awareness of legal rights and civic duties."
+    },
+    {
+      "id": "legal-education-bhoom",
+      "heading": "Legal education in Bhoom",
+      "body": "Parivartan Law College, Bhoom, is the Mandal’s proposed initiative in legal education. Its aim is to help students develop professional skills and understand the Indian Constitution and the justice system."
+    },
+    {
+      "id": "looking-ahead",
+      "heading": "Looking ahead",
+      "body": "The Mandal plans to strengthen infrastructure, broaden academic partnerships and support technology-enabled learning. It aims to help students make informed choices about further education and careers."
+    }
+  ],
+  "identity": [
+    {
+      "label": "Organisation",
+      "value": "Yuva Shikshan Prasarak Mandal"
+    },
+    {
+      "label": "Location",
+      "value": "Terkheda, Taluka Washi, District Dharashiv, Maharashtra"
+    },
+    {
+      "label": "Field",
+      "value": "Education and institutional development"
+    },
+    {
+      "label": "Professional education initiative",
+      "value": "Parivartan Law College, Bhoom"
+    }
+  ],
+  "closingLine": "Education as an Institution. Development as a Responsibility."
+}
